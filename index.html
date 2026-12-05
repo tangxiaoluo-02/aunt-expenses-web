@@ -159,7 +159,11 @@ main.band{padding-top:12px;padding-bottom:120px}
 .nchk.on{background:var(--teal);border-color:var(--teal)}
 .ndone .nt{text-decoration:line-through;color:var(--mute)}
 .nvmeta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute);margin:-6px 0 14px}
-.nvbody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:0 0 16px}
+.nvbody{overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:0 0 16px}.nvtxt{white-space:pre-wrap}
+.cli{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:8px 0;font:inherit;line-height:1.6;color:inherit;cursor:pointer;min-height:44px}
+.cli i{flex:none;width:22px;height:22px;margin-top:1px;border:1.5px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:14px;line-height:1;color:#fff}
+.cli.on i{background:var(--teal);border-color:var(--teal)}.cli.on span{text-decoration:line-through;color:var(--mute)}
+.nprog{color:var(--teal)}
 .vph p{margin:14px}
 .ckl{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}.ckl input{width:20px;height:20px;min-height:0;margin:0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px}
@@ -320,6 +324,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
   <div class="f"><span>狀態</span><label class="ckl"><input type="checkbox" name="done">已完成</label></div>
  </div>
  <label class="f"><span>內容</span><textarea name="nbody" maxlength="5000" rows="6" placeholder="例如：醫師說下週再做一次檢查；保單理賠需要診斷證明"></textarea></label>
+ <div class="acts" style="justify-content:flex-start;margin:-6px 0 12px"><button type="button" class="btn" id="nMk">☐ 變成清單</button><span class="small" style="align-self:center">每一行會變成一個可以打勾的項目</span></div>
  <div class="f"><span>附件（照片、PDF 都可以，可多個；保單記得先遮住身分證字號）</span>
   <div class="phs" id="nPhs"></div>
   <div><label class="phadd"><input type="file" id="nPhIn" accept="image/*,application/pdf" multiple>＋ 加照片／檔案</label> <span class="small" id="nPhSt"></span></div>
@@ -399,9 +404,10 @@ async function runSave(p,draft){
    if(ok.length<ph.length)toast('有檔案上傳失敗，這筆先存沒有那個檔案');
    p.body[p.kind==='note'?'files':'photos']=ok.map(({id,type,name})=>({id,type,name}));savePending()}
   await api(p.kind==='note'?'saveNote':'saveExpense',pass,who,p.body);
+  if(p.again){p.again=false;return runSave(p,null)}   // 存檔途中又有新的修改（例如連續打勾）：再存一次最新的
   p.state='saved';p.savedAt=Date.now();savePending();
   await load(true);
- }catch(e){const m=errMsg(e);p.state='failed';p.err=m;savePending();build();render();
+ }catch(e){const m=errMsg(e);p.again=false;p.state='failed';p.err=m;savePending();build();render();
   if(/通關密語/.test(m)){showLogin(m);return}
   toast(`「${p.body.item||p.body.title}」還沒存進雲端（${m||'連線失敗'}）。點那一條可以重試`)}
 }
@@ -732,7 +738,7 @@ function renderNotes(){
  const rows=notes.filter(n=>(!nCat||n.cat===nCat)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}`.toLowerCase().includes(q)))
   .sort((a,b)=>(!!b.pin-!!a.pin)||(nCat==='待辦'?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
  $('#nList').innerHTML=rows.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
-  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}</span><span class="tag">${esc(n.cat)}</span>${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
+  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}</span><span class="tag">${esc(n.cat)}</span>${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
  $('#nEmpty').hidden=!!rows.length;
  $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
 }
@@ -745,7 +751,7 @@ function openN(n){
  $('#dNTitle').textContent=n?'修改記事':'寫一則記事';
  const cat=n?.cat||nCat||'其他';for(const r of f.querySelectorAll('[name=ncat]'))r.checked=r.value===cat;
  f.date.value=n?.date||today();f.ntitle.value=n?.title||'';f.nbody.value=n?.body||'';f.owner.value=n?.owner||'';f.done.checked=!!n?.done;f.pin.checked=!!n?.pin;
- noteDraft=(n?.files||[]).map(p=>({...p}));renderNPh();syncTodo();$('#delN').hidden=!n;openD($('#dN'));
+ noteDraft=(n?.files||[]).map(p=>({...p}));renderNPh();syncTodo();syncMk();$('#delN').hidden=!n;openD($('#dN'));
 }
 $('#nPhIn').onchange=ev=>{const files=[...ev.target.files];ev.target.value='';addFiles(files,()=>noteDraft,renderNPh,'note')};
 $('#nPhs').onclick=ev=>{const x=ev.target.closest('[data-px]'),v=ev.target.closest('[data-pv]');
@@ -769,13 +775,51 @@ $('#delN').onclick=async()=>{const n=editingN;if(!n)return;
 function toggleDone(id){
  const n=notes.find(x=>x.id===id);if(!n)return;const nd=!n.done;
  if(n._p&&n._p.state!=='saved'){   // 還沒存進雲端的記事：改內容一起重存
-  if(n._p.state==='saving'){toast('這則還在存檔中，請稍等一下');return}
-  n._p.body.done=nd;runSave(n._p,null);return}
+  quickSaveNote(n,{done:nd});return}
  enqueue({t:'done',id,done:nd});toast(nd?'已完成：'+n.title:'已改回未完成');
 }
 $('#nList').addEventListener('click',ev=>{const c=ev.target.closest('[data-chk]');if(c){toggleDone(c.dataset.chk);return}
  const r=ev.target.closest('[data-nid]');if(r){const n=notes.find(x=>x.id===r.dataset.nid);if(n)openNV(n)}});
 $('#nList').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('[data-nid]')){const n=notes.find(x=>x.id===ev.target.dataset.nid);if(n)openNV(n)}});
+// ---- 核取清單：內容裡以 ☐／☑ 開頭的行就是清單項目 ----
+const CK=/^(\s*)([☐☑])\s?(.*)$/;
+function ckCount(body){let all=0,on=0;for(const l of String(body||'').split('\n')){const m=l.match(CK);if(m){all++;if(m[2]==='☑')on++}}return{all,on}}
+function bodyHtml(body){
+ let out='',txt=[];const flush=()=>{if(txt.length){out+=`<div class="nvtxt">${esc(txt.join('\n'))}</div>`;txt=[]}};
+ String(body).split('\n').forEach((l,i)=>{const m=l.match(CK);if(!m){txt.push(l);return}flush();const on=m[2]==='☑';
+  out+=`<button type="button" class="cli${on?' on':''}" data-li="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><span>${esc(m[3])||'（空白項目）'}</span></button>`});
+ flush();return out;
+}
+// 只改內容或完成狀態時用：立刻反映在畫面上，背景存檔；存檔中又改，會在存完後自動再存一次最新的
+function quickSaveNote(n,ch){
+ const base={id:n.id,date:n.date,cat:n.cat,title:n.title,body:n.body||'',owner:n.owner||'',done:!!n.done,pin:!!n.pin,files:(n.files||[]).map(({id,type,name})=>({id,type,name}))};
+ let p=pending.find(x=>x.key===n.id);const body={...base,...ch};
+ if(p){p.body=body;if(p.state==='saving'){p.again=true;savePending();build();render();return}}
+ else{p={key:n.id,kind:'note',body,existed:onServer(n)};pending.push(p)}
+ runSave(p,null);
+}
+$('#nvBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-li]');if(!b||!viewingN)return;
+ const n=notes.find(x=>x.id===viewingN.id);if(!n)return;
+ const L=String(n.body||'').split('\n'),i=+b.dataset.li,m=(L[i]||'').match(CK);if(!m)return;
+ L[i]=m[1]+(m[2]==='☑'?'☐':'☑')+' '+m[3];const body=L.join('\n'),ch={body};
+ if(n.cat==='待辦'){const c=ckCount(body);ch.done=c.all>0&&c.on===c.all;if(ch.done&&!n.done)toast('清單全部完成，這則待辦也標記完成了 🎉')}
+ quickSaveNote(n,ch);
+});
+// 編輯頁：每一行前面加 ☐（已經全部是清單時，按鈕變成「取消清單」）
+function isAllList(v){const ls=v.split('\n').filter(l=>l.trim());return ls.length>0&&ls.every(l=>CK.test(l))}
+function syncMk(){$('#nMk').textContent=isAllList($('#fN').nbody.value)?'取消清單':'☐ 變成清單'}
+$('#nMk').onclick=()=>{const ta=$('#fN').nbody,v=ta.value;
+ ta.value=isAllList(v)?v.split('\n').map(l=>{const m=l.match(CK);return m?m[1]+m[3]:l}).join('\n')
+  :v.split('\n').map(l=>!l.trim()||CK.test(l)?l:'☐ '+l.replace(/^\s*(?:[-*•・]|\d+[.、)])\s*/,'')).join('\n')+(v.trim()?'':'☐ ');
+ syncMk();ta.focus()};
+$('#fN').nbody.addEventListener('input',syncMk);
+// 清單項目按 Enter 自動帶出下一個 ☐；空的項目按 Enter 就結束清單
+$('#fN').nbody.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||ev.isComposing||ev.keyCode===229||ev.shiftKey)return;
+ const ta=ev.target,pos=ta.selectionStart;if(pos!==ta.selectionEnd)return;
+ const st=ta.value.lastIndexOf('\n',pos-1)+1,line=ta.value.slice(st,pos),m=line.match(CK);if(!m)return;
+ ev.preventDefault();
+ if(!m[3].trim()){ta.setRangeText('',st,pos,'end')}else ta.setRangeText('\n'+m[1]+'☐ ',pos,pos,'end');
+ syncMk()});
 function fillNV(n){
  viewingN=n;const todo=n.cat==='待辦';
  $('#nvT').textContent=(n.pin?'📌 ':'')+(n.title||'（沒有標題）');
@@ -783,7 +827,7 @@ function fillNV(n){
  $('#nvMeta').innerHTML=`<span>${esc(n.date)}</span><span class="tag">${esc(n.cat)}</span>${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
  const st=n._p?.state;$('#nvSync').hidden=!(st==='saving'||st==='failed');
  $('#nvSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這則還沒存進雲端${n._p?.err?'（'+n._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
- $('#nvBody').textContent=n.body||'';$('#nvBody').hidden=!n.body;
+ $('#nvBody').innerHTML=bodyHtml(n.body||'');$('#nvBody').hidden=!n.body;
  $('#nvFH').hidden=!n.files.length;$('#nvPh').hidden=!n.files.length;fillFiles($('#nvPh'),n.files,'');
  $('#nvRetry').hidden=st!=='failed';
  $('#nvDone').hidden=!todo;$('#nvDone').textContent=n.done?'改回未完成':'✓ 標記完成';
