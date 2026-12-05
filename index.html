@@ -164,6 +164,8 @@ main.band{padding-top:12px;padding-bottom:120px}
 .cli i{flex:none;width:22px;height:22px;margin-top:1px;border:1.5px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:14px;line-height:1;color:#fff}
 .cli.on i{background:var(--teal);border-color:var(--teal)}.cli.on span{text-decoration:line-through;color:var(--mute)}
 .nprog{color:var(--teal)}
+/* 就醫＝重大資訊：標題用磚紅色、標籤加框，和日常的病情觀察區分 */
+.nimp .nt{color:var(--rasp);font-weight:700}.tag.t-imp{background:none;color:var(--rasp);border:1px solid var(--rasp)}
 .vph p{margin:14px}
 .ckl{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}.ckl input{width:20px;height:20px;min-height:0;margin:0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px}
@@ -233,7 +235,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  <section id="v-note" hidden>
   <p class="small">保單、就醫、病情變化、待辦事項都可以記在這裡，也能附照片或 PDF。打開「置頂」的會排在最上面。</p>
   <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"></div>
-  <div class="chips nfil" id="nFil" role="radiogroup" aria-label="分類"></div>
+  <div class="chips nfil" id="nFil" role="group" aria-label="分類（可複選）"></div>
   <div id="nList"></div>
   <p class="empty" id="nEmpty" hidden></p>
  </section>
@@ -726,30 +728,32 @@ $('#vEdit').onclick=()=>{const e=entries.find(x=>x.id===viewing?.id)||viewing;if
 $('#vRetry').onclick=()=>{const p=pending.find(x=>x.key===viewing?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
 
 // ---- 記事 ----
-let nCat='',editingN=null,noteDraft=[],viewingN=null;
+const nSel=new Set();let editingN=null,noteDraft=[],viewingN=null;
 const nSt=n=>n._p&&n._p.state==='saving'?{k:'sync',t:'存檔中…'}:n._p&&n._p.state==='failed'?{k:'fail',t:'未存成功・點此重試'}:null;
 $('#nCats').innerHTML=NCATS.map(c=>`<label><input type="radio" name="ncat" value="${c}"><span>${c}</span></label>`).join('');
 function renderNotes(){
  const has=Array.isArray(D.note);$('#tabNote').hidden=!has;   // 後端還沒更新時先不顯示這個分頁
  if(!has&&curView==='note')show('list');
  const cnt=c=>notes.filter(n=>n.cat===c&&!(c==='待辦'&&n.done)).length;
- $('#nFil').innerHTML=[['','全部',notes.length],...NCATS.map(c=>[c,c,cnt(c)])].map(([v,t,k])=>`<label><input type="radio" name="nf" value="${v}"${v===nCat?' checked':''}><span>${t}${k?`<small>${k}</small>`:''}</span></label>`).join('');
+ $('#nFil').innerHTML=[['','全部',notes.length],...NCATS.map(c=>[c,c,cnt(c)])].map(([v,t,k])=>`<label><input type="checkbox" name="nf" value="${v}"${v?(nSel.has(v)?' checked':''):(nSel.size?'':' checked')}><span>${t}${k?`<small>${k}</small>`:''}</span></label>`).join('');
  const q=$('#nq').value.trim().toLowerCase();
- const rows=notes.filter(n=>(!nCat||n.cat===nCat)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}`.toLowerCase().includes(q)))
-  .sort((a,b)=>(!!b.pin-!!a.pin)||(nCat==='待辦'?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ const onlyTodo=nSel.size===1&&nSel.has('待辦');
+ const rows=notes.filter(n=>(!nSel.size||nSel.has(n.cat))&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}`.toLowerCase().includes(q)))
+  .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
  $('#nList').innerHTML=rows.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
-  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}</span><span class="tag">${esc(n.cat)}</span>${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
+  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${n.cat==='就醫'?' nimp':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}</span><span class="tag${n.cat==='就醫'?' t-imp':''}">${esc(n.cat)}</span>${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
  $('#nEmpty').hidden=!!rows.length;
  $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
 }
-$('#nFil').addEventListener('change',ev=>{nCat=ev.target.value;renderNotes()});
+// 點「全部」清除；點其他標籤是加入或取消（可以同時選好幾個）
+$('#nFil').addEventListener('change',ev=>{const v=ev.target.value;if(!v)nSel.clear();else if(nSel.has(v))nSel.delete(v);else nSel.add(v);renderNotes()});
 $('#nq').addEventListener('input',renderNotes);
 function syncTodo(){const f=$('#fN'),c=(f.querySelector('[name=ncat]:checked')||{}).value;$('#nTodo').hidden=c!=='待辦'}
 $('#nCats').addEventListener('change',syncTodo);
 function openN(n){
  editingN=n||null;const f=$('#fN');f.reset();
  $('#dNTitle').textContent=n?'修改記事':'寫一則記事';
- const cat=n?.cat||nCat||'其他';for(const r of f.querySelectorAll('[name=ncat]'))r.checked=r.value===cat;
+ const cat=n?.cat||(nSel.size===1?[...nSel][0]:'其他');for(const r of f.querySelectorAll('[name=ncat]'))r.checked=r.value===cat;
  f.date.value=n?.date||today();f.ntitle.value=n?.title||'';f.nbody.value=n?.body||'';f.owner.value=n?.owner||'';f.done.checked=!!n?.done;f.pin.checked=!!n?.pin;
  noteDraft=(n?.files||[]).map(p=>({...p}));renderNPh();syncTodo();syncMk();$('#delN').hidden=!n;openD($('#dN'));
 }
@@ -824,7 +828,7 @@ function fillNV(n){
  viewingN=n;const todo=n.cat==='待辦';
  $('#nvT').textContent=(n.pin?'📌 ':'')+(n.title||'（沒有標題）');
  const by=n.createdBy?n.createdBy+(n.updatedBy&&n.updatedBy!==n.createdBy?`（${n.updatedBy} 修改過）`:''):'';
- $('#nvMeta').innerHTML=`<span>${esc(n.date)}</span><span class="tag">${esc(n.cat)}</span>${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
+ $('#nvMeta').innerHTML=`<span>${esc(n.date)}</span><span class="tag${n.cat==='就醫'?' t-imp':''}">${esc(n.cat)}</span>${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
  const st=n._p?.state;$('#nvSync').hidden=!(st==='saving'||st==='failed');
  $('#nvSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這則還沒存進雲端${n._p?.err?'（'+n._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
  $('#nvBody').innerHTML=bodyHtml(n.body||'');$('#nvBody').hidden=!n.body;
