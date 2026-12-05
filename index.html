@@ -77,7 +77,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--card)}
 .vamt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px}.vamt b{font-family:var(--serif);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
 .vinfo{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:7px 10px;margin:0 0 16px;font-size:15px}.vinfo dt{color:var(--mute);font-size:13px;padding-top:2px}.vinfo dd{margin:0;overflow-wrap:anywhere}
 .vph{display:grid;gap:10px;margin:0 0 14px}.vph button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--soft);cursor:zoom-in;overflow:hidden;min-height:80px;color:var(--mute);font:inherit}.vph img{display:block;width:100%;max-height:60vh;object-fit:contain}
-#dV .acts{position:sticky;bottom:-20px;background:var(--bg);margin:0 -22px -20px;padding:12px 22px 16px;border-top:1px solid var(--line)}
+#dV .acts,#dNV .acts{position:sticky;bottom:-20px;background:var(--bg);margin:0 -22px -20px;padding:12px 22px 16px;border-top:1px solid var(--line)}
 .vsec{font-family:var(--serif);font-size:14px;letter-spacing:.1em;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .small{font-size:13px;color:var(--mute)}
 .note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:0 0 16px;font-size:15px}
@@ -131,13 +131,13 @@ main.band{padding-top:12px;padding-bottom:120px}
  #tbF td:nth-child(2){grid-area:t;font-size:15px}
  #tbF td:nth-child(3),#tbF td:nth-child(4){grid-area:a;align-self:center;font-size:18px;text-align:right}
  .two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm amt" "tr tr";gap:4px 10px}.row .nm{grid-area:nm;white-space:normal}.row .amt{grid-area:amt}.row .track{grid-area:tr}
- nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible}nav.tabs button{padding:10px 2px;font-size:14px;letter-spacing:0}
+ nav.tabs{gap:0;overflow:visible}nav.tabs button{flex:1 1 auto;padding:10px 2px;font-size:14px;letter-spacing:0}
  .bar>*{flex:1 1 9em}.bar>#fBtn{flex:0 0 auto}.bar>input[type=search]{flex:1 1 0}
  h1{font-size:28px;margin-bottom:14px}.sub{display:none}
  button.fab{left:0;right:0;bottom:0;width:100%;border-radius:0;min-height:60px;padding:8px 16px max(8px,env(safe-area-inset-bottom));font-size:18px;letter-spacing:.3em;box-shadow:0 -4px 16px rgba(46,42,36,.14)}
  .toast{bottom:84px}
  .acts .btn{flex:1 1 auto}}
-@media(max-width:360px){nav.tabs button{font-size:13px;padding:10px 0}}
+@media(max-width:400px){nav.tabs button{font-size:13px;padding:10px 0}nav.tabs .lg{display:none}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
 
 .login{max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px}
@@ -146,6 +146,23 @@ main.band{padding-top:12px;padding-bottom:120px}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:20;font-family:var(--serif);font-size:18px;letter-spacing:.2em}
 .upd{font-size:12px;color:var(--mute)}
 #copyTa{width:100%;min-height:50vh;font-size:15px}
+/* 記事 */
+.nfil{margin-bottom:10px}.nfil span{min-height:34px;padding:0 11px;font-size:14px}.nfil small{margin-left:4px;opacity:.65;font-size:12px}
+.nrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.nrow:hover{background:var(--card)}.nrow.npinned{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+.nmain{flex:1 1 auto}
+.nt{font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.nmeta{font-size:12px;color:var(--mute);margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
+.nsn{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.nchk{position:relative;flex:none;width:28px;height:28px;margin-top:1px;border:1.5px solid var(--ink);border-radius:4px;background:var(--card);color:#fff;font-size:17px;line-height:1;cursor:pointer;padding:0}
+.nchk::after{content:"";position:absolute;inset:-9px}
+.nchk.on{background:var(--teal);border-color:var(--teal)}
+.ndone .nt{text-decoration:line-through;color:var(--mute)}
+.nvmeta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute);margin:-6px 0 14px}
+.nvbody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:0 0 16px}
+.vph p{margin:14px}
+.ckl{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}.ckl input{width:20px;height:20px;min-height:0;margin:0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -171,7 +188,8 @@ main.band{padding-top:12px;padding-bottom:120px}
  <nav class="tabs" role="tablist">
   <button role="tab" data-v="list" aria-selected="true">花費明細</button>
   <button role="tab" data-v="people" aria-selected="false">依人結算</button>
-  <button role="tab" data-v="fund" aria-selected="false">姑姑預備金</button>
+  <button role="tab" data-v="fund" aria-selected="false"><span class="lg">姑姑</span>預備金</button>
+  <button role="tab" data-v="note" aria-selected="false" id="tabNote" hidden>記事</button>
   <button role="tab" data-v="log" aria-selected="false">異動紀錄</button>
  </nav>
 
@@ -206,6 +224,14 @@ main.band{padding-top:12px;padding-bottom:120px}
   <div class="sum" id="fundSum"></div>
   <div class="acts" style="justify-content:flex-start;margin-bottom:12px"><button class="btn pri" id="addFund">＋ 存入姑姑預備金</button></div>
   <table class="stack"><thead><tr><th>日期</th><th>內容</th><th class="n">存入</th><th class="n">支出</th></tr></thead><tbody id="tbF"></tbody></table>
+ </section>
+
+ <section id="v-note" hidden>
+  <p class="small">保單、就醫、病情變化、待辦事項都可以記在這裡，也能附照片或 PDF。打開「置頂」的會排在最上面。</p>
+  <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"></div>
+  <div class="chips nfil" id="nFil" role="radiogroup" aria-label="分類"></div>
+  <div id="nList"></div>
+  <p class="empty" id="nEmpty" hidden></p>
  </section>
 
  <section id="v-log" hidden>
@@ -284,6 +310,34 @@ main.band{padding-top:12px;padding-bottom:120px}
  <div class="acts"><button class="btn grow" data-close>關閉</button><button class="btn" id="vRetry" hidden>重試存檔</button><button class="btn pri" id="vEdit">編輯</button></div>
 </div></dialog>
 
+<dialog id="dN"><form class="dlg" id="fN">
+ <h3 id="dNTitle" tabindex="-1" autofocus>寫一則記事</h3>
+ <div class="f"><span>分類</span><div class="chips" id="nCats"></div></div>
+ <label class="f"><span>日期</span><input type="date" name="date" required></label>
+ <label class="f"><span>標題</span><input name="ntitle" required maxlength="200" placeholder="例如：國泰醫療險保單、主治醫師說明病情"></label>
+ <div class="two" id="nTodo" hidden>
+  <label class="f"><span>誰負責</span><input name="owner" maxlength="40" placeholder="例如：CK"></label>
+  <div class="f"><span>狀態</span><label class="ckl"><input type="checkbox" name="done">已完成</label></div>
+ </div>
+ <label class="f"><span>內容</span><textarea name="nbody" maxlength="5000" rows="6" placeholder="例如：醫師說下週再做一次檢查；保單理賠需要診斷證明"></textarea></label>
+ <div class="f"><span>附件（照片、PDF 都可以，可多個；保單記得先遮住身分證字號）</span>
+  <div class="phs" id="nPhs"></div>
+  <div><label class="phadd"><input type="file" id="nPhIn" accept="image/*,application/pdf" multiple>＋ 加照片／檔案</label> <span class="small" id="nPhSt"></span></div>
+ </div>
+ <label class="ckl"><input type="checkbox" name="pin">📌 置頂（常常要翻的放這裡）</label>
+ <div class="acts"><button type="button" class="btn dang grow" id="delN" hidden>刪除</button><button type="button" class="btn" data-close>取消</button><button class="btn pri">儲存</button></div>
+</form></dialog>
+
+<dialog id="dNV"><div class="dlg">
+ <h3 id="nvT" tabindex="-1" autofocus></h3>
+ <div class="nvmeta" id="nvMeta"></div>
+ <p class="note" id="nvSync" hidden></p>
+ <div class="nvbody" id="nvBody"></div>
+ <p class="vsec" id="nvFH">附件</p>
+ <div class="vph" id="nvPh"></div>
+ <div class="acts"><button class="btn grow" data-close>關閉</button><button class="btn" id="nvRetry" hidden>重試存檔</button><button class="btn" id="nvDone" hidden></button><button class="btn pri" id="nvEdit">編輯</button></div>
+</div></dialog>
+
 <dialog id="dP"><div class="dlg"><div id="pBody"></div>
  <div class="acts"><span class="small grow" id="pIdx"></span><button class="btn" id="pPrev">上一張</button><button class="btn" id="pNext">下一張</button><button class="btn pri" data-close>關閉</button></div></div></dialog>
 
@@ -302,7 +356,8 @@ const FUND='姑姑預備金', AUNT='姑姑本人';
 const CATS=['住院費','醫療檢查','藥品','看護','醫材用品','交通','餐費','其他'];
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 let pass=store.get('aunt_pass'),who=store.get('aunt_who');
-let D={exp:[],rep:[],fund:[],log:[]},entries=[];
+let D={exp:[],rep:[],fund:[],log:[]},entries=[],notes=[];
+const NCATS=['保單','就醫','病情','待辦','其他'];
 
 // ---- server calls ----
 // 每個請求保證一定有結果：伺服器沒回應時，逾時視為失敗（不會永遠卡住）
@@ -335,20 +390,20 @@ async function load(quiet){
 // 安全網：還沒確定存進雲端的內容會留在這支手機（localStorage），成功才清掉；下次打開網頁會自動補存
 const PKEY='aunt_pending';
 let pending=[];try{pending=JSON.parse(store.get(PKEY)||'[]').map(p=>({...p,state:'failed'}))}catch{pending=[]}
-function savePending(){store.set(PKEY,JSON.stringify(pending.filter(p=>p.state!=='saved').map(p=>({key:p.key,body:p.body,existed:p.existed}))))}
+function savePending(){store.set(PKEY,JSON.stringify(pending.filter(p=>p.state!=='saved').map(p=>({key:p.key,kind:p.kind,body:p.body,existed:p.existed}))))}
 const newCid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 async function runSave(p,draft){
  p.state='saving';p.err='';savePending();build();render();
  try{
   if(draft){const ph=await Promise.all(draft.map(x=>x.up||x));const ok=ph.filter(Boolean);
-   if(ok.length<ph.length)toast('有照片上傳失敗，這筆先存沒有那張照片');
-   p.body.photos=ok.map(({id,type})=>({id,type}));savePending()}
-  await api('saveExpense',pass,who,p.body);
+   if(ok.length<ph.length)toast('有檔案上傳失敗，這筆先存沒有那個檔案');
+   p.body[p.kind==='note'?'files':'photos']=ok.map(({id,type,name})=>({id,type,name}));savePending()}
+  await api(p.kind==='note'?'saveNote':'saveExpense',pass,who,p.body);
   p.state='saved';p.savedAt=Date.now();savePending();
   await load(true);
  }catch(e){const m=errMsg(e);p.state='failed';p.err=m;savePending();build();render();
   if(/通關密語/.test(m)){showLogin(m);return}
-  toast(`「${p.body.item}」還沒存進雲端（${m||'連線失敗'}）。點那一條可以重試`)}
+  toast(`「${p.body.item||p.body.title}」還沒存進雲端（${m||'連線失敗'}）。點那一條可以重試`)}
 }
 // ---- 刪除／復原／還款的背景佇列：依順序一個一個送，失敗就停下來等重試（保持先後順序） ----
 const OKEY='aunt_ops';
@@ -365,6 +420,7 @@ async function work(){
   for(;;){const o=ops.find(x=>x.state==='queued');if(!o)break;o.state='saving';showOps();
    try{
     if(o.t==='rep')await api('addRepays',pass,who,o.list);
+    else if(o.t==='done'){try{await api('setNoteDone',pass,who,o.id,o.done)}catch(e){if(!/找不到這筆資料/.test(errMsg(e)))throw e}}
     else{try{await api(o.t==='del'?'deleteItem':'restoreItem',pass,who,o.kind,o.id)}catch(e){if(!/找不到這筆資料/.test(errMsg(e)))throw e}}
     o.state='saved';o.savedAt=Date.now();saveOps();
    }catch(e){const m=errMsg(e);o.err=m;
@@ -379,21 +435,22 @@ async function work(){
 function showOps(){
  const n=ops.filter(o=>o.state==='failed').length;
  $('#status').hidden=!n;
- if(n)$('#status').innerHTML=`有 ${n} 個刪除／還款動作還沒存進雲端，內容先留在這支手機。 <button class="btn" id="opsRetry">重試</button>`;
+ if(n)$('#status').innerHTML=`有 ${n} 個動作（刪除、還款、完成待辦…）還沒存進雲端，內容先留在這支手機。 <button class="btn" id="opsRetry">重試</button>`;
 }
 $('#status').addEventListener('click',ev=>{if(ev.target.id==='opsRetry'){for(const x of ops)if(x.state==='failed')x.state='queued';showOps();work()}});
 // 把還沒確定存好的動作疊在雲端資料上，讓畫面先反映結果
 function applyOps(){
- const V={exp:[...D.exp],rep:[...D.rep],fund:[...D.fund]};
+ const V={exp:[...D.exp],rep:[...D.rep],fund:[...D.fund],note:[...(D.note||[])]};
  for(const o of ops){
   if(o.t==='rep'){for(const r of o.list)if(!V.rep.some(x=>x.id===r.id))V.rep.push({id:r.id,expenseId:r.expenseId,date:r.date,amt:r.amt,src:r.src,note:r.note})}
+  else if(o.t==='done')V.note=V.note.map(x=>x.id===o.id?{...x,done:o.done?'Y':''}:x);
   else if(o.t==='del')V[o.kind]=V[o.kind].filter(x=>x.id!==o.id);
   else if(o.t==='restore'&&o.snap&&!V[o.kind].some(x=>x.id===o.id))V[o.kind].push(o.snap);
  }
  return V;
 }
 function retryAll(){for(const p of pending)if(p.state==='failed')runSave(p,null);if(ops.some(o=>o.state==='failed')){for(const x of ops)if(x.state==='failed')x.state='queued';work()}showOps()}
-window.addEventListener('beforeunload',ev=>{if(ops.some(o=>o.state==='saving'||o.state==='queued')||pending.some(p=>p.state==='saving')||photoDraft.some(x=>x.up)){ev.preventDefault();ev.returnValue=''}});
+window.addEventListener('beforeunload',ev=>{if(ops.some(o=>o.state==='saving'||o.state==='queued')||pending.some(p=>p.state==='saving')||photoDraft.some(x=>x.up)||noteDraft.some(x=>x.up)){ev.preventDefault();ev.returnValue=''}});
 async function call(fn,...args){$('#loading').hidden=false;try{const r=await api(fn,pass,who,...args);await load(true);return r??true}catch(e){$('#loading').hidden=true;handleErr(e);return null}}
 
 // ---- login ----
@@ -410,7 +467,11 @@ function build(){
  const V=applyOps();
  const by={};for(const r of V.rep)(by[r.expenseId]??=[]).push({...r,amt:+r.amt||0});
  entries=[...V.exp.map(e=>({...e,type:'expense',amount:+e.amount||0,photos:e.photos||[],repays:by[e.id]||[]})),...V.fund.map(f=>({...f,type:'fund',amount:+f.amount||0,createdAt:f.at}))];
- for(const p of pending){const i=entries.findIndex(x=>x.type==='expense'&&x.id===p.key),base=i>=0?entries[i]:null;
+ notes=V.note.map(n=>({...n,files:n.files||[]}));
+ for(const p of pending)if(p.kind==='note'){const i=notes.findIndex(x=>x.id===p.key),base=i>=0?notes[i]:null;
+  const n={...(base||{}),...p.body,files:p.body.files||[],createdAt:base?.createdAt||'~',_p:p};
+  if(i>=0)notes[i]=n;else notes.push(n)}
+ for(const p of pending){if(p.kind==='note')continue;const i=entries.findIndex(x=>x.type==='expense'&&x.id===p.key),base=i>=0?entries[i]:null;
   const e={...(base||{}),...p.body,type:'expense',amount:+p.body.amount||0,photos:p.body.photos||[],repays:base?base.repays:[],createdAt:base?.createdAt||'~',_p:p};
   if(i>=0)entries[i]=e;else entries.push(e)}
 }
@@ -451,8 +512,9 @@ function render(){
  const fill=(sel,opts,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');sel.value=opts.includes(v)?v:''};
  fill($('#fCat'),CATS,'全部類別');fill($('#fPayer'),[FUND,AUNT,...people()],'所有付款人');
  fill($('#fMonth'),[...new Set(entries.filter(e=>e.type!=='fund').map(e=>String(e.date).slice(0,7)))].filter(Boolean).sort().reverse(),'全部月份');
- renderList();renderPeople(c);renderFund(c);renderLog();
+ renderList();renderPeople(c);renderFund(c);renderNotes();renderLog();
  if($('#dV').open&&viewing){const f=entries.find(x=>x.id===viewing.id);if(f)fillV(f)}
+ if($('#dNV').open&&viewingN){const n=notes.find(x=>x.id===viewingN.id);if(n)fillNV(n)}
 }
 function filtered(){
  const q=$('#q').value.trim().toLowerCase(),cat=$('#fCat').value,pay=$('#fPayer').value,s=$('#fSt').value,m=$('#fMonth').value;
@@ -493,7 +555,8 @@ function renderLog(){
 }
 
 // ---- tabs, toast, dialogs ----
-function show(v){for(const b of $$('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['list','people','fund','log'])$('#v-'+s).hidden=s!==v}
+let curView='list';
+function show(v){curView=v;for(const b of $$('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['list','people','fund','note','log'])$('#v-'+s).hidden=s!==v;$('#add').textContent=v==='note'?'＋ 寫記事':'＋ 記一筆'}
 for(const b of $$('nav.tabs button'))b.onclick=()=>show(b.dataset.v);
 for(const id of['#q','#fCat','#fPayer','#fSt','#fMonth'])$(id).addEventListener('input',renderList);
 let undoFn=null,tt=0;
@@ -546,50 +609,59 @@ $('#del').onclick=async()=>{const e=editing;if(!e)return;
  if(e._p&&e._p.state==='saving'){toast('這筆還在存檔中，請稍等一下');return}
  if(!onServer(e)){if(await confirmBox('放棄這筆？','這筆還沒存進雲端，放棄後就不會留下紀錄。')){$('#dE').close();pending=pending.filter(x=>x.key!==e.id);savePending();build();render();toast('已放棄')}return}
  if(await confirmBox('刪除這筆？',`${e.date} ${e.item} ${money(e.amount)}`)){$('#dE').close();pending=pending.filter(x=>x.key!==e.id);savePending();removeItem('exp',e.id,e.item)}};
-$('#add').onclick=()=>openE();
+$('#add').onclick=()=>curView==='note'?openN():openE();
 
 // ---- photos ----
 const photoCache={};
 async function photoSrc(p){if(p.local)return p.local;if(photoCache[p.id])return photoCache[p.id];const r=await api('getPhoto',pass,p.id);return photoCache[p.id]=`data:${r.type};base64,${r.b64}`}
-function renderPh(){
- $('#phs').innerHTML=photoDraft.map((p,i)=>`<div class="ph${p.up?' upl':''}"><button type="button" class="ph" style="border:0;width:100%;height:100%" data-pv="${i}" aria-label="放大第 ${i+1} 張">${p.type==='application/pdf'?'<span class="pdf">PDF</span>':`<img data-i="${i}" alt="憑證 ${i+1}">`}</button><button type="button" class="phx" data-px="${i}" aria-label="移除這張">×</button></div>`).join('');
- for(const img of $$('#phs img[data-i]')){const p=photoDraft[+img.dataset.i];photoSrc(p).then(s=>img.src=s).catch(()=>{img.alt='讀不到'})}
- const n=photoDraft.filter(x=>x.up).length;$('#phSt').textContent=n?`${n} 張上傳中…（可以直接按「儲存」）`:'';
+function renderDraft(draft,box,st){
+ box.innerHTML=draft.map((p,i)=>`<div class="ph${p.up?' upl':''}"><button type="button" class="ph" style="border:0;width:100%;height:100%" data-pv="${i}" aria-label="放大第 ${i+1} 個">${p.type==='application/pdf'?`<span class="pdf">PDF</span>`:`<img data-i="${i}" alt="附件 ${i+1}">`}</button><button type="button" class="phx" data-px="${i}" aria-label="移除這個">×</button></div>`).join('');
+ for(const img of box.querySelectorAll('img[data-i]')){const p=draft[+img.dataset.i];photoSrc(p).then(s=>img.src=s).catch(()=>{img.alt='讀不到'})}
+ const n=draft.filter(x=>x.up).length;st.textContent=n?`${n} 個上傳中…（可以直接按「儲存」）`:'';
 }
+const renderPh=()=>renderDraft(photoDraft,$('#phs'),$('#phSt'));
+const renderNPh=()=>renderDraft(noteDraft,$('#nPhs'),$('#nPhSt'));
 async function shrink(f){
  if(!f.type.startsWith('image/')||f.type==='image/gif')return f;
  try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return b||f}catch{return f}
 }
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
-// 選好照片就先顯示在畫面上，上傳在背景進行；不用等上傳完才能按儲存
-$('#phIn').onchange=async ev=>{
- const files=[...ev.target.files];ev.target.value='';
+// 選好檔案就先顯示在畫面上，上傳在背景進行；不用等上傳完才能按儲存
+// getDraft 用函式取得「目前」的清單（每次打開視窗清單會換新）
+async function addFiles(files,getDraft,rerender,folder){
  for(const f of files){
   const b=await shrink(f);
   if(b.size>12*1024*1024){toast('「'+f.name+'」檔案太大（上限約 12MB）');continue}
-  const type=b.type||f.type,item={type,local:URL.createObjectURL(b)};
+  const type=b.type||f.type,name=f.name,item={type,name,local:URL.createObjectURL(b)};
   item.up=(async()=>{
-   try{const r=await api('uploadPhoto',pass,who,{name:f.name,type,b64:await toB64(b)});
-    const i=photoDraft.indexOf(item);if(i>=0){photoDraft[i]={id:r.id,type:r.type,local:item.local};renderPh()}
-    return{id:r.id,type:r.type}}
-   catch(e){const i=photoDraft.indexOf(item);if(i>=0){photoDraft.splice(i,1);renderPh()}
-    toast('照片上傳失敗：'+(errMsg(e)||'請再試一次'));return null}
+   try{const r=await api('uploadPhoto',pass,who,{name,type,b64:await toB64(b),folder});
+    const d=getDraft(),i=d.indexOf(item);if(i>=0){d[i]={id:r.id,type:r.type,name,local:item.local};rerender()}
+    return{id:r.id,type:r.type,name}}
+   catch(e){const d=getDraft(),i=d.indexOf(item);if(i>=0){d.splice(i,1);rerender()}
+    toast('上傳失敗：'+(errMsg(e)||'請再試一次'));return null}
   })();
-  photoDraft.push(item);renderPh();
+  getDraft().push(item);rerender();
  }
-};
+}
+$('#phIn').onchange=ev=>{const files=[...ev.target.files];ev.target.value='';addFiles(files,()=>photoDraft,renderPh,'')};
 let pv={list:[],i:0};
 $('#phs').onclick=ev=>{const x=ev.target.closest('[data-px]'),v=ev.target.closest('[data-pv]');
  if(x){photoDraft.splice(+x.dataset.px,1);renderPh();$('#phSt').textContent='已移除，按「儲存」後生效'}
  else if(v){pv.list=photoDraft;pv.i=+v.dataset.pv;showPv();openD($('#dP'))}};
+const pdfUrls={};
+// data:...;base64 轉成可以另開一頁的檔案網址
+function pdfUrl(p,s){if(p.local)return p.local;if(pdfUrls[p.id])return pdfUrls[p.id];
+ const i=s.indexOf(','),bin=atob(s.slice(i+1)),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+ return pdfUrls[p.id]=URL.createObjectURL(new Blob([u],{type:'application/pdf'}))}
 async function showPv(){const L=pv.list,p=L[pv.i];if(!p)return;
  $('#pIdx').textContent=`${pv.i+1} / ${L.length}`;$('#pPrev').disabled=pv.i<=0;$('#pNext').disabled=pv.i>=L.length-1;
  $('#pBody').innerHTML='<p class="small">讀取中…</p>';
  try{const s=await photoSrc(p);
-  if(p.type==='application/pdf'){$('#pBody').innerHTML='<p>這是 PDF 檔，請到 Google 雲端硬碟的「姑姑費用記錄－收據照片」資料夾查看。</p>'}
-  else{const img=new Image();img.src=s;img.alt='憑證';$('#pBody').replaceChildren(img)}}
- catch{$('#pBody').innerHTML='<p>讀不到這張照片。</p>'}}
+  if(p.type==='application/pdf'){const u=pdfUrl(p,s);if(L[pv.i]!==p)return;
+   $('#pBody').innerHTML=`<p>📄 ${esc(p.name||'PDF 檔')}</p><p><a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">開啟 PDF</a></p><p class="small">會另開一頁顯示。打不開的話，也可以到 Google 雲端硬碟的「姑姑費用記錄」資料夾裡找。</p>`}
+  else{if(L[pv.i]!==p)return;const img=new Image();img.src=s;img.alt='附件';$('#pBody').replaceChildren(img)}}
+ catch{$('#pBody').innerHTML='<p>讀不到這個檔案。</p>'}}
 $('#pPrev').onclick=()=>{pv.i--;showPv()};$('#pNext').onclick=()=>{pv.i++;showPv()};
 
 // ---- repay ----
@@ -631,19 +703,98 @@ function fillV(e){
  $('#vSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這筆還沒存進雲端${e._p?.err?'（'+e._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
  const rows=[['日期',e.date],['類別',e.cat],['誰付的',e.payer===FUND?'姑姑預備金':e.payer===AUNT?'姑姑本人直接付':e.payer+'（代墊）'],['付款方式',e.method],['收據',e.receipt==='有'?'有，已保存':e.receipt==='無'?'沒有收據':''],['備註',e.note],['記錄者',e.createdBy?e.createdBy+(e.updatedBy&&e.updatedBy!==e.createdBy?`（${e.updatedBy} 修改過）`:''):'']];
  $('#vInfo').innerHTML=rows.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
- const ph=e.photos||[];
- $('#vPh').innerHTML=ph.length?ph.map((p,i)=>`<button type="button" data-vi="${i}" aria-label="放大第 ${i+1} 張">${p.type==='application/pdf'?'<p>PDF 憑證（請到雲端硬碟資料夾查看）</p>':`<img data-vi="${i}" alt="憑證 ${i+1}"><p class="small" data-ld>讀取中…</p>`}</button>`).join(''):'<p class="small">這筆沒有附憑證。</p>';
- for(const img of $$('#vPh img[data-vi]')){const p=ph[+img.dataset.vi];photoSrc(p).then(s=>{img.src=s;img.nextElementSibling?.remove()}).catch(()=>{if(img.nextElementSibling)img.nextElementSibling.textContent='讀不到這張照片'})}
+ fillFiles($('#vPh'),e.photos||[],'這筆沒有附憑證。');
  const reps=e.repays||[];
  $('#vRep').innerHTML=isAdv(e)?`<p class="vsec">還款紀錄</p>${reps.length?reps.map(r=>`<div class="rep"><span>${esc(r.date)}・${esc(r.src)} 還 <b>${money(r.amt)}</b>${r.note?`<span class="small">（${esc(r.note)}）</span>`:''}</span></div>`).join(''):'<p class="small">還沒有還款。要登記請按「編輯」。</p>'}`:'';
  $('#vRetry').hidden=st!=='failed';
 }
 function openV(e){fillV(e);openD($('#dV'))}
+function fillFiles(box,list,empty){
+ box.innerHTML=list.length?list.map((p,i)=>`<button type="button" data-vi="${i}" aria-label="放大第 ${i+1} 個">${p.type==='application/pdf'?`<p>📄 ${esc(p.name||'PDF 檔')}・點這裡開啟</p>`:`<img data-vi="${i}" alt="附件 ${i+1}"><p class="small" data-ld>讀取中…</p>`}</button>`).join(''):`<p class="small">${esc(empty)}</p>`;
+ for(const img of box.querySelectorAll('img[data-vi]')){const p=list[+img.dataset.vi];photoSrc(p).then(s=>{img.src=s;img.nextElementSibling?.remove()}).catch(()=>{if(img.nextElementSibling)img.nextElementSibling.textContent='讀不到這張照片'})}
+}
 $('#vPh').onclick=ev=>{const b=ev.target.closest('button[data-vi]');if(!b||!viewing)return;pv.list=viewing.photos||[];pv.i=+b.dataset.vi;showPv();openD($('#dP'))};
 $('#vEdit').onclick=()=>{const e=entries.find(x=>x.id===viewing?.id)||viewing;if(!e)return;
  if(e._p&&e._p.state==='saving'){toast('還在存檔中，請稍等一下再編輯');return}
  $('#dV').close();openE(e)};
 $('#vRetry').onclick=()=>{const p=pending.find(x=>x.key===viewing?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
+
+// ---- 記事 ----
+let nCat='',editingN=null,noteDraft=[],viewingN=null;
+const nSt=n=>n._p&&n._p.state==='saving'?{k:'sync',t:'存檔中…'}:n._p&&n._p.state==='failed'?{k:'fail',t:'未存成功・點此重試'}:null;
+$('#nCats').innerHTML=NCATS.map(c=>`<label><input type="radio" name="ncat" value="${c}"><span>${c}</span></label>`).join('');
+function renderNotes(){
+ const has=Array.isArray(D.note);$('#tabNote').hidden=!has;   // 後端還沒更新時先不顯示這個分頁
+ if(!has&&curView==='note')show('list');
+ const cnt=c=>notes.filter(n=>n.cat===c&&!(c==='待辦'&&n.done)).length;
+ $('#nFil').innerHTML=[['','全部',notes.length],...NCATS.map(c=>[c,c,cnt(c)])].map(([v,t,k])=>`<label><input type="radio" name="nf" value="${v}"${v===nCat?' checked':''}><span>${t}${k?`<small>${k}</small>`:''}</span></label>`).join('');
+ const q=$('#nq').value.trim().toLowerCase();
+ const rows=notes.filter(n=>(!nCat||n.cat===nCat)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}`.toLowerCase().includes(q)))
+  .sort((a,b)=>(!!b.pin-!!a.pin)||(nCat==='待辦'?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ $('#nList').innerHTML=rows.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
+  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}</span><span class="tag">${esc(n.cat)}</span>${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
+ $('#nEmpty').hidden=!!rows.length;
+ $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
+}
+$('#nFil').addEventListener('change',ev=>{nCat=ev.target.value;renderNotes()});
+$('#nq').addEventListener('input',renderNotes);
+function syncTodo(){const f=$('#fN'),c=(f.querySelector('[name=ncat]:checked')||{}).value;$('#nTodo').hidden=c!=='待辦'}
+$('#nCats').addEventListener('change',syncTodo);
+function openN(n){
+ editingN=n||null;const f=$('#fN');f.reset();
+ $('#dNTitle').textContent=n?'修改記事':'寫一則記事';
+ const cat=n?.cat||nCat||'其他';for(const r of f.querySelectorAll('[name=ncat]'))r.checked=r.value===cat;
+ f.date.value=n?.date||today();f.ntitle.value=n?.title||'';f.nbody.value=n?.body||'';f.owner.value=n?.owner||'';f.done.checked=!!n?.done;f.pin.checked=!!n?.pin;
+ noteDraft=(n?.files||[]).map(p=>({...p}));renderNPh();syncTodo();$('#delN').hidden=!n;openD($('#dN'));
+}
+$('#nPhIn').onchange=ev=>{const files=[...ev.target.files];ev.target.value='';addFiles(files,()=>noteDraft,renderNPh,'note')};
+$('#nPhs').onclick=ev=>{const x=ev.target.closest('[data-px]'),v=ev.target.closest('[data-pv]');
+ if(x){noteDraft.splice(+x.dataset.px,1);renderNPh();$('#nPhSt').textContent='已移除，按「儲存」後生效'}
+ else if(v){pv.list=noteDraft;pv.i=+v.dataset.pv;showPv();openD($('#dP'))}};
+$('#fN').onsubmit=ev=>{
+ ev.preventDefault();const f=ev.target;const cat=(f.querySelector('[name=ncat]:checked')||{}).value||'其他';
+ const body={id:editingN?.id||newCid(),date:f.date.value,cat,title:f.ntitle.value.trim(),body:f.nbody.value.trim(),owner:cat==='待辦'?f.owner.value.trim():'',done:cat==='待辦'&&f.done.checked,pin:f.pin.checked,files:noteDraft.filter(x=>!x.up).map(({id,type,name})=>({id,type,name}))};
+ if(!body.title){f.ntitle.focus();return}
+ let p=pending.find(x=>x.key===body.id);
+ if(p&&p.state==='saving'){toast('這則還在存檔中，請稍等一下');return}
+ const draft=noteDraft.some(x=>x.up)?[...noteDraft]:null;
+ if(p)p.body=body;else{p={key:body.id,kind:'note',body,existed:!!editingN};pending.push(p)}
+ $('#dN').close();toast(editingN?'已更新，背景存檔中':'已記下，背景存檔中');
+ runSave(p,draft);
+};
+$('#delN').onclick=async()=>{const n=editingN;if(!n)return;
+ if(n._p&&n._p.state==='saving'){toast('這則還在存檔中，請稍等一下');return}
+ if(!onServer(n)){if(await confirmBox('放棄這則？','這則還沒存進雲端，放棄後就不會留下紀錄。')){$('#dN').close();pending=pending.filter(x=>x.key!==n.id);savePending();build();render();toast('已放棄')}return}
+ if(await confirmBox('刪除這則記事？',`${n.date} ${n.title}`)){$('#dN').close();pending=pending.filter(x=>x.key!==n.id);savePending();removeItem('note',n.id,n.title)}};
+function toggleDone(id){
+ const n=notes.find(x=>x.id===id);if(!n)return;const nd=!n.done;
+ if(n._p&&n._p.state!=='saved'){   // 還沒存進雲端的記事：改內容一起重存
+  if(n._p.state==='saving'){toast('這則還在存檔中，請稍等一下');return}
+  n._p.body.done=nd;runSave(n._p,null);return}
+ enqueue({t:'done',id,done:nd});toast(nd?'已完成：'+n.title:'已改回未完成');
+}
+$('#nList').addEventListener('click',ev=>{const c=ev.target.closest('[data-chk]');if(c){toggleDone(c.dataset.chk);return}
+ const r=ev.target.closest('[data-nid]');if(r){const n=notes.find(x=>x.id===r.dataset.nid);if(n)openNV(n)}});
+$('#nList').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('[data-nid]')){const n=notes.find(x=>x.id===ev.target.dataset.nid);if(n)openNV(n)}});
+function fillNV(n){
+ viewingN=n;const todo=n.cat==='待辦';
+ $('#nvT').textContent=(n.pin?'📌 ':'')+(n.title||'（沒有標題）');
+ const by=n.createdBy?n.createdBy+(n.updatedBy&&n.updatedBy!==n.createdBy?`（${n.updatedBy} 修改過）`:''):'';
+ $('#nvMeta').innerHTML=`<span>${esc(n.date)}</span><span class="tag">${esc(n.cat)}</span>${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
+ const st=n._p?.state;$('#nvSync').hidden=!(st==='saving'||st==='failed');
+ $('#nvSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這則還沒存進雲端${n._p?.err?'（'+n._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
+ $('#nvBody').textContent=n.body||'';$('#nvBody').hidden=!n.body;
+ $('#nvFH').hidden=!n.files.length;$('#nvPh').hidden=!n.files.length;fillFiles($('#nvPh'),n.files,'');
+ $('#nvRetry').hidden=st!=='failed';
+ $('#nvDone').hidden=!todo;$('#nvDone').textContent=n.done?'改回未完成':'✓ 標記完成';
+}
+function openNV(n){fillNV(n);openD($('#dNV'))}
+$('#nvPh').onclick=ev=>{const b=ev.target.closest('button[data-vi]');if(!b||!viewingN)return;pv.list=viewingN.files||[];pv.i=+b.dataset.vi;showPv();openD($('#dP'))};
+$('#nvEdit').onclick=()=>{const n=notes.find(x=>x.id===viewingN?.id)||viewingN;if(!n)return;
+ if(n._p&&n._p.state==='saving'){toast('還在存檔中，請稍等一下再編輯');return}
+ $('#dNV').close();openN(n)};
+$('#nvRetry').onclick=()=>{const p=pending.find(x=>x.key===viewingN?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
+$('#nvDone').onclick=()=>{if(viewingN)toggleDone(viewingN.id)};
 
 // ---- row clicks ----
 function openId(id){const e=entries.find(x=>x.id===id);if(e)(e.type==='fund'?openF:openV)(e)}
