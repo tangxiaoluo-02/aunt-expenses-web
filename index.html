@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="姑姑記帳">
+<meta name="theme-color" content="#f6f1e7">
+<title>姑姑費用記錄</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 和紙手帳風：米白紙色、墨色字、明體標題與金額、茶綠＝已拿回、磚紅＝還沒拿回、「結清」是紅色小印章 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f1e7,#1c1915);--ink:light-dark(#2e2a24,#efe7da);--mute:light-dark(#8a7f6e,#a99d8b);
+ --band:light-dark(#f6f1e7,#1c1915);--line:light-dark(#ddd3c2,#3a342c);--card:light-dark(#fbf8f1,#25211c);
+ --teal:light-dark(#4f6b52,#93b896);--rasp:light-dark(#a8432f,#e8846f);--indigo:light-dark(#36557a,#8fb2d8);--soft:light-dark(#ece4d5,#2e2923);
+ --serif:"Noto Serif TC","Songti TC",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding:clamp(22px,4vw,52px) max(5vw,18px)}
+.top{background:var(--band);padding-bottom:8px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-family:var(--serif);font-size:clamp(30px,4.6vw,44px);line-height:1.15;margin:0 0 4px;font-weight:700;letter-spacing:.12em}
+.sub{color:var(--mute);margin:0 0 22px;font-size:14px;letter-spacing:.05em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);max-width:520px;gap:clamp(18px,3.5vw,48px);align-items:start;border-top:2px solid var(--ink);padding-top:14px}
+.figs{display:grid}
+.fig1{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap;padding:12px 2px;border-bottom:1px solid var(--line)}
+.fig1 b{font-family:var(--serif);font-size:clamp(24px,3.4vw,32px);line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.fig1 span{font-size:14px;color:var(--mute);letter-spacing:.05em}
+.owe b{color:var(--rasp)}
+.bars{margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 18px}
+.bars h2{font-family:var(--serif);font-size:16px;font-weight:500;margin:0 0 8px;letter-spacing:.08em}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0}
+.track{height:8px;border-radius:4px;background:var(--soft);display:flex;overflow:hidden}
+.track i{display:block;height:100%}.track .b{background:var(--teal)}.track .o{background:var(--rasp)}
+.row .amt{font-family:var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;text-align:right}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.empty{color:var(--mute);font-size:15px;padding:8px 0}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--ink);margin-bottom:18px}
+nav.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 14px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;min-height:44px;letter-spacing:.05em}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-family:var(--serif);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+textarea{min-height:70px;width:100%}
+.bar input[type=search]{flex:1 1 200px}
+#fBtn{flex:0 0 auto}#fBtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fpanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}.fpanel>#fClear{grid-column:1/-1}
+button.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;letter-spacing:.03em}
+button.btn:hover{border-color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-family:var(--serif);font-weight:700;letter-spacing:.12em}
+button.dang{color:var(--rasp)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--rasp);outline-offset:2px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+td.n{font-family:var(--serif);font-size:17px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--card)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:3px;white-space:nowrap;background:var(--soft);color:var(--mute);letter-spacing:.03em}
+.t-open{background:none;color:var(--rasp);border:1px solid var(--rasp)}
+.t-part{background:none;border:1px dashed var(--rasp);color:var(--rasp)}
+.t-done{background:none;color:var(--rasp);border:1.5px solid var(--rasp);font-family:var(--serif);font-weight:700;letter-spacing:.15em;padding:0 6px;transform:rotate(-7deg);opacity:.85}
+.t-paid{background:none;color:var(--mute);border:1px solid var(--line)}
+.t-fund{background:none;color:var(--teal);border:1px solid var(--teal)}
+.adv{color:var(--indigo);font-weight:500}
+.fin{color:var(--teal)}.fout{color:var(--rasp)}
+#tb td.adv{color:var(--indigo)}
+.t-sync{background:none;color:var(--mute);border:1px dashed var(--mute)}
+.t-fail{background:var(--rasp);color:#fff;border:1px solid var(--rasp)}
+.ph.upl::after{content:"上傳中";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;text-align:center;padding:2px 0;pointer-events:none}
+.vamt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px}.vamt b{font-family:var(--serif);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
+.vinfo{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:7px 10px;margin:0 0 16px;font-size:15px}.vinfo dt{color:var(--mute);font-size:13px;padding-top:2px}.vinfo dd{margin:0;overflow-wrap:anywhere}
+.vph{display:grid;gap:10px;margin:0 0 14px}.vph button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--soft);cursor:zoom-in;overflow:hidden;min-height:80px;color:var(--mute);font:inherit}.vph img{display:block;width:100%;max-height:60vh;object-fit:contain}
+#dV .acts{position:sticky;bottom:-20px;background:var(--bg);margin:0 -22px -20px;padding:12px 22px 16px;border-top:1px solid var(--line)}
+.vsec{font-family:var(--serif);font-size:14px;letter-spacing:.1em;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.small{font-size:13px;color:var(--mute)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+section>p.small{border-left:3px solid var(--line);padding-left:12px;margin:0 0 16px;line-height:1.7}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 18px rgba(46,42,36,.22);border-radius:6px;padding:0 26px;min-height:52px;font-size:17px}
+dialog{border:1px solid var(--line);border-radius:8px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(30,25,18,.3)}
+dialog::backdrop{background:rgba(40,32,24,.45)}
+.dlg{padding:20px 22px}
+.dlg h3:focus{outline:none}
+.dlg h3{font-family:var(--serif);margin:0 0 16px;font-size:20px;font-weight:700;letter-spacing:.1em;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.f{display:grid;gap:5px;margin-bottom:12px}.f>span{font-size:13px;color:var(--mute);letter-spacing:.05em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{cursor:pointer}.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:4px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:2px solid var(--rasp)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.acts .grow{margin-right:auto}
+.rep{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.rep button{min-height:36px;padding:0 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;display:none;gap:12px;align-items:center;z-index:9;max-width:92vw;letter-spacing:.03em}
+.toast button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;min-height:36px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 24px;margin-bottom:16px;border-top:1px solid var(--line)}
+.sum div{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sum b{font-family:var(--serif);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;margin-left:auto}
+.phs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.ph{position:relative;width:84px;height:84px;border-radius:4px;overflow:hidden;border:1px solid var(--line);background:var(--soft);padding:0;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .pdf{display:grid;place-items:center;height:100%;font-size:14px;font-weight:700;color:var(--mute)}
+.phx{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.phadd{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:6px;border:1px dashed var(--ink);background:var(--card);cursor:pointer;font-size:15px}
+.phadd input{position:absolute;opacity:0;width:1px;height:1px}
+.phadd:focus-within{outline:2px solid var(--rasp)}
+#dP{width:min(900px,96vw)}#dP img{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:4px}
+[hidden]{display:none!important}
+pre,.scroll{overflow-x:auto}
+main.band{padding-top:12px;padding-bottom:120px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig1{padding:9px 2px}.fig1 b{font-size:clamp(22px,6.5vw,28px)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px dashed var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}
+ #tb tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"item item item amt" "date payer cat st";gap:2px 0;align-items:baseline;padding:12px 2px}
+ #tb td{padding:0;font-size:12px;color:var(--mute)}#tb td::before{display:none}
+ #tb td:nth-child(1){grid-area:date}#tb td:nth-child(1)::after,#tb td:nth-child(5)::after{content:"・"}
+ #tb td:nth-child(2){grid-area:item;font-size:16px;color:var(--ink);padding-right:10px}
+ #tb td:nth-child(3){grid-area:cat}#tb td:nth-child(5){grid-area:payer}
+ #tb td:nth-child(4){grid-area:amt;font-size:18px;color:var(--ink);text-align:right}
+ #tb td:nth-child(6){grid-area:st;text-align:right;padding-left:8px}
+ #tbF tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "d a";gap:2px 12px;padding:12px 2px}
+ #tbF td{padding:0}#tbF td::before{display:none}
+ #tbF td:nth-child(1){grid-area:d;font-size:12px;color:var(--mute)}
+ #tbF td:nth-child(2){grid-area:t;font-size:15px}
+ #tbF td:nth-child(3),#tbF td:nth-child(4){grid-area:a;align-self:center;font-size:18px;text-align:right}
+ .two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm amt" "tr tr";gap:4px 10px}.row .nm{grid-area:nm;white-space:normal}.row .amt{grid-area:amt}.row .track{grid-area:tr}
+ nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible}nav.tabs button{padding:10px 2px;font-size:14px;letter-spacing:0}
+ .bar>*{flex:1 1 9em}.bar>#fBtn{flex:0 0 auto}.bar>input[type=search]{flex:1 1 0}
+ h1{font-size:28px;margin-bottom:14px}.sub{display:none}
+ button.fab{left:0;right:0;bottom:0;width:100%;border-radius:0;min-height:60px;padding:8px 16px max(8px,env(safe-area-inset-bottom));font-size:18px;letter-spacing:.3em;box-shadow:0 -4px 16px rgba(46,42,36,.14)}
+ .toast{bottom:84px}
+ .acts .btn{flex:1 1 auto}}
+@media(max-width:360px){nav.tabs button{font-size:13px;padding:10px 0}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+
+.login{max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px}
+.login h2{font-family:var(--serif);font-size:22px;margin:0 0 6px;letter-spacing:.1em}
+.err{color:var(--rasp);font-size:15px;min-height:1.4em}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:20;font-family:var(--serif);font-size:18px;letter-spacing:.2em}
+.upd{font-size:12px;color:var(--mute)}
+#copyTa{width:100%;min-height:50vh;font-size:15px}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+ <h1>姑姑費用記錄</h1>
+ <p class="sub" id="sub">全家共用的小帳本・每筆花費、誰代墊、結清了沒</p>
+ <div class="hero" id="heroBox" hidden>
+  <div class="fig1"><span>至今總花費</span><b id="kTotal">—</b></div>
+ </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <form class="login" id="login" hidden>
+  <h2>第一次使用</h2>
+  <p class="small">請輸入家人告訴你的通關密語，和你的稱呼（例如：小美、二舅）。之後這支手機就會記住，不用再輸入。</p>
+  <label class="f"><span>通關密語</span><input name="pass" required autocomplete="off"></label>
+  <label class="f"><span>你的稱呼</span><input name="who" required maxlength="20"></label>
+  <p class="err" id="loginErr"></p>
+  <button class="btn pri" style="width:100%">進入</button>
+ </form>
+
+ <div id="app" hidden>
+ <p class="note" id="status" hidden></p>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-v="list" aria-selected="true">花費明細</button>
+  <button role="tab" data-v="people" aria-selected="false">依人結算</button>
+  <button role="tab" data-v="fund" aria-selected="false">姑姑預備金</button>
+  <button role="tab" data-v="log" aria-selected="false">異動紀錄</button>
+ </nav>
+
+ <section id="v-list">
+  <div class="bar">
+   <input type="search" id="q" placeholder="搜尋項目、備註…" aria-label="搜尋">
+   <button type="button" class="btn" id="fBtn" aria-expanded="false" aria-controls="fPanel">篩選</button>
+  </div>
+  <div class="bar fpanel" id="fPanel" hidden>
+   <select id="fCat" aria-label="類別"></select>
+   <select id="fPayer" aria-label="付款人"></select>
+   <select id="fSt" aria-label="狀態"><option value="">全部狀態</option><option value="open">未結清（含部分）</option><option value="done">已結清</option><option value="paid">姑姑已付</option><option value="nophoto">缺憑證</option></select>
+   <select id="fMonth" aria-label="月份"></select>
+   <button type="button" class="btn" id="fClear">清除篩選</button>
+  </div>
+  <div class="sum" id="listSum"></div>
+  <table class="stack"><thead><tr><th>日期</th><th>項目</th><th>類別</th><th class="n">金額</th><th>誰付的</th><th>狀態</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="empty" id="listEmpty" hidden>還沒有任何紀錄。按下方「＋ 記一筆」開始。</p>
+  <div class="acts" style="margin-top:18px"><span class="upd grow" id="upd"></span><button class="btn" id="refresh">重新整理</button><button class="btn" id="copy">複製成文字（貼到 LINE）</button></div>
+ </section>
+
+ <section id="v-people" hidden>
+  <div class="sum"><div><span class="small">還沒拿回的代墊款</span><b id="kOwed" style="color:var(--rasp)">—</b></div></div>
+  <div class="bars"><h2>每個人代墊與結清狀況</h2><div id="bars"></div>
+   <div class="legend"><span><i style="background:var(--teal)"></i>已拿回</span><span><i style="background:var(--rasp)"></i>還沒拿回</span></div></div>
+  <p class="small">代墊＝自己先掏錢付；拿回＝姑姑本人或從姑姑預備金還給他的部分。按「結清…」可一次登記還了某人多少錢，會從最早的代墊依序抵掉。</p>
+  <table class="stack"><thead><tr><th>人</th><th class="n">代墊總額</th><th class="n">已拿回</th><th class="n">還沒拿回</th><th>筆數</th><th></th></tr></thead><tbody id="tbP"></tbody></table>
+ </section>
+
+ <section id="v-fund" hidden>
+  <p class="small">「姑姑預備金」是姑姑自己先拿出來、放著支付相關費用的錢。拿出來時記一筆「存入」；之後用它付的花費、或用它還給代墊者的錢，都會自動從餘額扣掉。</p>
+  <div class="sum" id="fundSum"></div>
+  <div class="acts" style="justify-content:flex-start;margin-bottom:12px"><button class="btn pri" id="addFund">＋ 存入姑姑預備金</button></div>
+  <table class="stack"><thead><tr><th>日期</th><th>內容</th><th class="n">存入</th><th class="n">支出</th></tr></thead><tbody id="tbF"></tbody></table>
+ </section>
+
+ <section id="v-log" hidden>
+  <p class="small">每次新增、修改、刪除、還款都會留下紀錄，方便日後對帳。</p>
+  <table class="stack"><thead><tr><th>時間</th><th>誰</th><th>做了什麼</th></tr></thead><tbody id="tbL"></tbody></table>
+  <div class="acts" style="margin-top:18px"><button class="btn" id="logout">換人使用／登出這支手機</button></div>
+ </section>
+ </div>
+</div></main>
+
+<button class="btn pri fab" id="add" hidden>＋ 記一筆</button>
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU" hidden>復原</button></div>
+<div class="loading" id="loading" hidden>讀取中…</div>
+
+<dialog id="dE"><form class="dlg" id="fE">
+ <h3 id="dETitle" tabindex="-1" autofocus>記一筆花費</h3>
+ <div class="two">
+  <label class="f"><span>日期</span><input type="date" name="date" required></label>
+  <label class="f"><span>金額（元）</span><input type="number" name="amount" min="0" step="1" inputmode="numeric" required></label>
+ </div>
+ <label class="f"><span>項目／用途</span><input name="item" required maxlength="200" placeholder="例如：住院部分負擔、看護費 3 天"></label>
+ <div class="f"><span>類別</span><div class="chips" id="cats"></div></div>
+ <div class="two">
+  <label class="f"><span>誰付的錢</span><select name="payer" id="payerSel" required></select></label>
+  <label class="f" id="otherWrap" hidden><span>名字</span><input name="other" maxlength="20" placeholder="例如：小美"></label>
+ </div>
+ <div class="two">
+  <label class="f"><span>付款方式</span><select name="method"><option value="">（不填）</option><option>現金</option><option>刷卡</option><option>轉帳</option><option>其他</option></select></label>
+  <label class="f"><span>收據</span><select name="receipt"><option value="">（不填）</option><option value="有">有，已保存</option><option value="無">沒有收據</option></select></label>
+ </div>
+ <div class="f"><span>憑證照片（收據、手寫單、訊息截圖都可以；可多張，PDF 也行）</span>
+  <div class="phs" id="phs"></div>
+  <div><label class="phadd" id="phAdd"><input type="file" id="phIn" accept="image/*,application/pdf" multiple>＋ 拍照／加照片</label> <span class="small" id="phSt"></span></div>
+ </div>
+ <label class="f"><span>收據在誰那裡／其他備註</span><textarea name="note" maxlength="1000" placeholder="例如：收據在大哥那、保險已申請"></textarea></label>
+ <div id="repBox" hidden><div class="f"><span>已還給代墊者的紀錄</span><div id="repList"></div></div>
+  <button type="button" class="btn" id="repAdd">＋ 登記這筆的還款</button></div>
+ <p class="small" id="repHint" hidden>這筆是別人代墊的。先按「儲存」，之後打開這筆就能登記還款。</p>
+ <div class="acts"><button type="button" class="btn dang grow" id="del" hidden>刪除</button><button type="button" class="btn" data-close>取消</button><button class="btn pri" id="saveE">儲存</button></div>
+</form></dialog>
+
+<dialog id="dF"><form class="dlg" id="fF">
+ <h3 id="dFTitle" tabindex="-1" autofocus>存入姑姑預備金</h3>
+ <div class="two">
+  <label class="f"><span>日期</span><input type="date" name="date" required></label>
+  <label class="f"><span>金額（元）</span><input type="number" name="amount" min="0" step="1" inputmode="numeric" required></label>
+ </div>
+ <label class="f"><span>誰拿出來的</span><input name="from" value="姑姑" required maxlength="20"></label>
+ <label class="f"><span>備註</span><input name="item" maxlength="200" placeholder="例如：姑姑交給大姊保管的現金"></label>
+ <div class="acts"><button type="button" class="btn dang grow" id="delF" hidden>刪除</button><button type="button" class="btn" data-close>取消</button><button class="btn pri">儲存</button></div>
+</form></dialog>
+
+<dialog id="dR"><form class="dlg" id="fR">
+ <h3 id="dRTitle" tabindex="-1" autofocus>登記還款</h3>
+ <p class="small" id="dRHint"></p>
+ <div class="two">
+  <label class="f"><span>還款日期</span><input type="date" name="date" required></label>
+  <label class="f"><span>金額（元）</span><input type="number" name="amt" min="1" step="1" inputmode="numeric" required></label>
+ </div>
+ <label class="f"><span>這筆錢從哪裡出</span><select name="src"><option>姑姑本人</option><option>姑姑預備金</option></select></label>
+ <label class="f"><span>備註</span><input name="note" maxlength="200" placeholder="例如：姑姑出院後轉帳"></label>
+ <div class="acts"><button type="button" class="btn" data-close>取消</button><button class="btn pri">確認</button></div>
+</form></dialog>
+
+<dialog id="dC"><div class="dlg"><h3 id="dCT">確定嗎？</h3><p id="dCM" class="small"></p>
+ <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="dCOk">確定</button></div></div></dialog>
+
+<dialog id="dV"><div class="dlg">
+ <h3 id="vT" tabindex="-1" autofocus></h3>
+ <div class="vamt"><b id="vAmt"></b><span id="vSt"></span></div>
+ <p class="note" id="vSync" hidden></p>
+ <dl class="vinfo" id="vInfo"></dl>
+ <p class="vsec">憑證</p>
+ <div class="vph" id="vPh"></div>
+ <div id="vRep"></div>
+ <div class="acts"><button class="btn grow" data-close>關閉</button><button class="btn" id="vRetry" hidden>重試存檔</button><button class="btn pri" id="vEdit">編輯</button></div>
+</div></dialog>
+
+<dialog id="dP"><div class="dlg"><div id="pBody"></div>
+ <div class="acts"><span class="small grow" id="pIdx"></span><button class="btn" id="pPrev">上一張</button><button class="btn" id="pNext">下一張</button><button class="btn pri" data-close>關閉</button></div></div></dialog>
+
+<dialog id="dT"><div class="dlg"><h3>長按下面文字全選後複製</h3><textarea id="copyTa" readonly></textarea>
+ <div class="acts"><button class="btn pri" data-close>關閉</button></div></div></dialog>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(+n||0).toLocaleString('zh-TW');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const FUND='姑姑預備金', AUNT='姑姑本人';
+const CATS=['住院費','醫療檢查','藥品','看護','醫材用品','交通','餐費','其他'];
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+let pass=store.get('aunt_pass'),who=store.get('aunt_who');
+let D={exp:[],rep:[],fund:[],log:[]},entries=[];
+
+// ---- server calls ----
+// 每個請求保證一定有結果：伺服器沒回應時，逾時視為失敗（不會永遠卡住）
+// 同一份網頁兩種用法：放在 Apps Script 裡用 google.script.run；放在自己的網址（GitHub Pages）就用 API_URL 呼叫
+const API_URL='https://script.google.com/macros/s/AKfycbyvbPiaeG4Y_SogTxkr7ckEzNg0DluNUZGd0tIX6ZZP4lOVHCkqpacFK1JsihKWaLxx/exec';
+const inGAS=!!(window.google&&google.script&&google.script.run);
+const api=(fn,...args)=>new Promise((res,rej)=>{let done=false;
+ const t=setTimeout(()=>{if(!done){done=true;rej(new Error('連線逾時，請檢查網路'))}},fn==='uploadPhoto'?120000:45000);
+ const ok=v=>{if(!done){done=true;clearTimeout(t);res(v)}},ng=e=>{if(!done){done=true;clearTimeout(t);rej(e)}};
+ try{
+  if(inGAS)google.script.run.withSuccessHandler(ok).withFailureHandler(ng)[fn](...args);
+  else fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'})
+   .then(r=>r.json()).then(j=>j&&j.ok?ok(j.data):ng(new Error((j&&j.error)||'伺服器沒有回應')),()=>ng(new Error('連線失敗，請檢查網路')));
+ }catch(e){ng(e)}});
+const errMsg=e=>String(e?.message||e||'').replace(/^Error:\s*/,'');
+function handleErr(e){const m=errMsg(e);if(/通關密語/.test(m)){showLogin(m);return}toast(m||'連線失敗，請稍後再試')}
+// 只採用「最新一次」讀取的結果，避免慢回來的舊資料蓋掉新資料
+let loadSeq=0;
+async function load(quiet){
+ const seq=++loadSeq,started=Date.now();
+ if(!quiet)$('#loading').hidden=false;
+ try{const d=await api('getAll',pass);if(seq!==loadSeq)return;D=d;
+  pending=pending.filter(p=>!(p.state==='saved'&&started>p.savedAt));
+  ops=ops.filter(o=>!(o.state==='saved'&&started>o.savedAt));
+  build();render();$('#upd').textContent='最後更新 '+(D.now||'').slice(5,16)}
+ catch(e){if(seq===loadSeq)handleErr(e)}finally{if(seq===loadSeq)$('#loading').hidden=true}
+}
+
+// ---- 背景存檔（按儲存立刻關閉視窗，真正存檔在背景跑） ----
+// 安全網：還沒確定存進雲端的內容會留在這支手機（localStorage），成功才清掉；下次打開網頁會自動補存
+const PKEY='aunt_pending';
+let pending=[];try{pending=JSON.parse(store.get(PKEY)||'[]').map(p=>({...p,state:'failed'}))}catch{pending=[]}
+function savePending(){store.set(PKEY,JSON.stringify(pending.filter(p=>p.state!=='saved').map(p=>({key:p.key,body:p.body,existed:p.existed}))))}
+const newCid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function runSave(p,draft){
+ p.state='saving';p.err='';savePending();build();render();
+ try{
+  if(draft){const ph=await Promise.all(draft.map(x=>x.up||x));const ok=ph.filter(Boolean);
+   if(ok.length<ph.length)toast('有照片上傳失敗，這筆先存沒有那張照片');
+   p.body.photos=ok.map(({id,type})=>({id,type}));savePending()}
+  await api('saveExpense',pass,who,p.body);
+  p.state='saved';p.savedAt=Date.now();savePending();
+  await load(true);
+ }catch(e){const m=errMsg(e);p.state='failed';p.err=m;savePending();build();render();
+  if(/通關密語/.test(m)){showLogin(m);return}
+  toast(`「${p.body.item}」還沒存進雲端（${m||'連線失敗'}）。點那一條可以重試`)}
+}
+// ---- 刪除／復原／還款的背景佇列：依順序一個一個送，失敗就停下來等重試（保持先後順序） ----
+const OKEY='aunt_ops';
+let ops=[];try{ops=JSON.parse(store.get(OKEY)||'[]').map(o=>({...o,state:'failed'}))}catch{ops=[]}
+function saveOps(){store.set(OKEY,JSON.stringify(ops.filter(o=>o.state!=='saved').map(({state,savedAt,err,...o})=>o)))}
+function enqueue(o){
+ for(const x of ops)if(x.state==='failed')x.state='queued';
+ o.state='queued';ops.push(o);saveOps();build();render();work();
+}
+let working=false;
+async function work(){
+ if(working)return;working=true;
+ try{
+  for(;;){const o=ops.find(x=>x.state==='queued');if(!o)break;o.state='saving';showOps();
+   try{
+    if(o.t==='rep')await api('addRepays',pass,who,o.list);
+    else{try{await api(o.t==='del'?'deleteItem':'restoreItem',pass,who,o.kind,o.id)}catch(e){if(!/找不到這筆資料/.test(errMsg(e)))throw e}}
+    o.state='saved';o.savedAt=Date.now();saveOps();
+   }catch(e){const m=errMsg(e);o.err=m;
+    for(const x of ops)if(x.state==='saving'||x.state==='queued')x.state='failed';
+    saveOps();showOps();
+    if(/通關密語/.test(m))showLogin(m);else toast(`有動作還沒存進雲端（${m||'連線失敗'}），請按上方「重試」`);
+    return}
+  }
+ }finally{working=false}
+ showOps();await load(true);
+}
+function showOps(){
+ const n=ops.filter(o=>o.state==='failed').length;
+ $('#status').hidden=!n;
+ if(n)$('#status').innerHTML=`有 ${n} 個刪除／還款動作還沒存進雲端，內容先留在這支手機。 <button class="btn" id="opsRetry">重試</button>`;
+}
+$('#status').addEventListener('click',ev=>{if(ev.target.id==='opsRetry'){for(const x of ops)if(x.state==='failed')x.state='queued';showOps();work()}});
+// 把還沒確定存好的動作疊在雲端資料上，讓畫面先反映結果
+function applyOps(){
+ const V={exp:[...D.exp],rep:[...D.rep],fund:[...D.fund]};
+ for(const o of ops){
+  if(o.t==='rep'){for(const r of o.list)if(!V.rep.some(x=>x.id===r.id))V.rep.push({id:r.id,expenseId:r.expenseId,date:r.date,amt:r.amt,src:r.src,note:r.note})}
+  else if(o.t==='del')V[o.kind]=V[o.kind].filter(x=>x.id!==o.id);
+  else if(o.t==='restore'&&o.snap&&!V[o.kind].some(x=>x.id===o.id))V[o.kind].push(o.snap);
+ }
+ return V;
+}
+function retryAll(){for(const p of pending)if(p.state==='failed')runSave(p,null);if(ops.some(o=>o.state==='failed')){for(const x of ops)if(x.state==='failed')x.state='queued';work()}showOps()}
+window.addEventListener('beforeunload',ev=>{if(ops.some(o=>o.state==='saving'||o.state==='queued')||pending.some(p=>p.state==='saving')||photoDraft.some(x=>x.up)){ev.preventDefault();ev.returnValue=''}});
+async function call(fn,...args){$('#loading').hidden=false;try{const r=await api(fn,pass,who,...args);await load(true);return r??true}catch(e){$('#loading').hidden=true;handleErr(e);return null}}
+
+// ---- login ----
+function showLogin(msg){$('#app').hidden=true;$('#heroBox').hidden=true;$('#add').hidden=true;$('#login').hidden=false;$('#loginErr').textContent=msg||'';$('#login').who.value=who||''}
+function showApp(){$('#login').hidden=true;$('#app').hidden=false;$('#heroBox').hidden=false;$('#add').hidden=false}
+$('#login').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;const p=f.pass.value.trim(),w=f.who.value.trim();if(!p||!w)return;
+ $('#loading').hidden=false;
+ try{D=await api('getAll',p);pass=p;who=w;store.set('aunt_pass',p);store.set('aunt_who',w);showApp();build();render();$('#upd').textContent='最後更新 '+(D.now||'').slice(5,16);retryAll()}
+ catch(e){$('#loginErr').textContent=errMsg(e)||'連線失敗'}finally{$('#loading').hidden=true}};
+$('#logout').onclick=()=>{store.del('aunt_pass');store.del('aunt_who');pass='';showLogin('')};
+
+// ---- model ----
+function build(){
+ const V=applyOps();
+ const by={};for(const r of V.rep)(by[r.expenseId]??=[]).push({...r,amt:+r.amt||0});
+ entries=[...V.exp.map(e=>({...e,type:'expense',amount:+e.amount||0,photos:e.photos||[],repays:by[e.id]||[]})),...V.fund.map(f=>({...f,type:'fund',amount:+f.amount||0,createdAt:f.at}))];
+ for(const p of pending){const i=entries.findIndex(x=>x.type==='expense'&&x.id===p.key),base=i>=0?entries[i]:null;
+  const e={...(base||{}),...p.body,type:'expense',amount:+p.body.amount||0,photos:p.body.photos||[],repays:base?base.repays:[],createdAt:base?.createdAt||'~',_p:p};
+  if(i>=0)entries[i]=e;else entries.push(e)}
+}
+const repaid=e=>(e.repays||[]).reduce((s,r)=>s+(+r.amt||0),0);
+const isAdv=e=>e.type!=='fund'&&e.payer!==FUND&&e.payer!==AUNT;
+const owed=e=>isAdv(e)?Math.max(0,(+e.amount||0)-repaid(e)):0;
+function status(e){
+ if(e._p&&e._p.state==='saving')return{k:'sync',t:'存檔中…'};
+ if(e._p&&e._p.state==='failed')return{k:'fail',t:'未存成功・點此重試'};
+ if(e.type==='fund')return{k:'fund',t:'存入預備金'};
+ if(!isAdv(e))return{k:'paid',t:e.payer===FUND?'預備金已付':'姑姑已付'};
+ const b=repaid(e);
+ if(b>=(+e.amount||0))return{k:'done',t:'已結清'};
+ if(b>0)return{k:'part',t:'已還 '+money(b)};
+ return{k:'open',t:'未結清'};
+}
+function calc(){
+ let total=0,fundIn=0,fundOut=0;const ppl={};
+ for(const e of entries){
+  const a=+e.amount||0;
+  if(e.type==='fund'){fundIn+=a;continue}
+  total+=a;if(e.payer===FUND)fundOut+=a;
+  if(isAdv(e)){const p=ppl[e.payer]??={adv:0,back:0,n:0};p.adv+=a;p.n++;
+   for(const r of e.repays){p.back+=r.amt;if(r.src===FUND)fundOut+=r.amt}}
+ }
+ return{total,fundIn,fundOut,fundBal:fundIn-fundOut,ppl,owedAll:Object.values(ppl).reduce((s,p)=>s+Math.max(0,p.adv-p.back),0)};
+}
+const people=()=>[...new Set(entries.filter(isAdv).map(e=>e.payer))].sort();
+const sorted=()=>[...entries].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+
+// ---- render ----
+function render(){
+ const c=calc();
+ $('#kOwed').textContent=money(c.owedAll);$('#kTotal').textContent=money(c.total);
+ const ps=Object.entries(c.ppl).sort((a,b)=>(b[1].adv-b[1].back)-(a[1].adv-a[1].back));
+ const max=Math.max(1,...ps.map(([,p])=>p.adv));
+ $('#bars').innerHTML=ps.length?ps.map(([n,p])=>{const o=Math.max(0,p.adv-p.back);return`<div class="row"><span class="nm">${esc(n)}</span><div class="track" aria-hidden="true"><i class="b" style="width:${Math.min(p.back,p.adv)/max*100}%"></i><i class="o" style="width:${o/max*100}%"></i></div><span class="amt">${o?'差 '+money(o):'已結清'}</span></div>`}).join(''):'<p class="empty">目前沒有人代墊。有人先付錢時，在「誰付的錢」選他的名字就會出現在這裡。</p>';
+ const fill=(sel,opts,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');sel.value=opts.includes(v)?v:''};
+ fill($('#fCat'),CATS,'全部類別');fill($('#fPayer'),[FUND,AUNT,...people()],'所有付款人');
+ fill($('#fMonth'),[...new Set(entries.filter(e=>e.type!=='fund').map(e=>String(e.date).slice(0,7)))].filter(Boolean).sort().reverse(),'全部月份');
+ renderList();renderPeople(c);renderFund(c);renderLog();
+ if($('#dV').open&&viewing){const f=entries.find(x=>x.id===viewing.id);if(f)fillV(f)}
+}
+function filtered(){
+ const q=$('#q').value.trim().toLowerCase(),cat=$('#fCat').value,pay=$('#fPayer').value,s=$('#fSt').value,m=$('#fMonth').value;
+ return sorted().filter(e=>{
+  if(e.type==='fund')return false;
+  if(cat&&e.cat!==cat)return false;if(pay&&e.payer!==pay)return false;if(m&&!String(e.date).startsWith(m))return false;
+  if(s==='nophoto'){if(e.photos.length)return false}else if(s){const k=status(e).k;if(s==='open'&&!(k==='open'||k==='part'))return false;if(s!=='open'&&k!==s)return false}
+  if(q&&!`${e.item} ${e.note} ${e.payer} ${e.cat}`.toLowerCase().includes(q))return false;
+  return true});
+}
+function syncF(){const n=['#fCat','#fPayer','#fSt','#fMonth'].filter(x=>$(x).value).length;$('#fBtn').textContent=n?`篩選・${n}`:'篩選';$('#fBtn').classList.toggle('on',!!n)}
+$('#fBtn').onclick=()=>{const p=$('#fPanel');p.hidden=!p.hidden;$('#fBtn').setAttribute('aria-expanded',!p.hidden)};
+$('#fClear').onclick=()=>{for(const x of['#fCat','#fPayer','#fSt','#fMonth'])$(x).value='';renderList()};
+function renderList(){
+ syncF();const rows=filtered();
+ $('#tb').innerHTML=rows.map(e=>{const s=status(e);return`<tr class="click" data-id="${esc(e.id)}" tabindex="0"><td style="white-space:nowrap">${esc(e.date)}</td><td>${esc(e.item)}${e.photos.length?` <span class="tag">憑證 ${e.photos.length}</span>`:''}</td><td>${esc(e.cat)}</td><td class="n">${money(e.amount)}</td><td${isAdv(e)?' class="adv"':''}>${esc(e.payer)}${isAdv(e)?' 代墊':''}</td><td><span class="tag t-${s.k}">${esc(s.t)}</span></td></tr>`}).join('');
+ $('#listEmpty').hidden=entries.some(e=>e.type!=='fund');
+ const t=rows.reduce((s,e)=>s+e.amount,0),o=rows.reduce((s,e)=>s+owed(e),0);
+ $('#listSum').innerHTML=`<div><span class="small">篩選結果 ${rows.length} 筆合計</span><b>${money(t)}</b></div><div><span class="small">其中還沒還給代墊者</span><b style="color:var(--rasp)">${money(o)}</b></div>`;
+}
+function renderPeople(c){
+ const ps=Object.entries(c.ppl);
+ $('#tbP').innerHTML=ps.length?ps.map(([n,p])=>{const o=Math.max(0,p.adv-p.back);return`<tr><td><b>${esc(n)}</b></td><td class="n">${money(p.adv)}</td><td class="n">${money(p.back)}</td><td class="n" style="color:${o?'var(--rasp)':'var(--teal)'};font-weight:700">${o?money(o):'已結清'}</td><td>${p.n} 筆</td><td>${o?`<button class="btn" data-settle="${esc(n)}">結清…</button>`:''} <button class="btn" data-show="${esc(n)}">看明細</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">目前沒有代墊紀錄。</td></tr>';
+}
+function renderFund(c){
+ $('#fundSum').innerHTML=`<div><span class="small">累計存入</span><b class="fin">+${money(c.fundIn)}</b></div><div><span class="small">累計用掉</span><b class="fout">−${money(c.fundOut)}</b></div><div><span class="small">目前剩餘</span><b style="color:${c.fundBal<0?'var(--rasp)':'var(--teal)'}">${money(c.fundBal)}</b></div>`;
+ const rows=[];
+ for(const e of entries){
+  if(e.type==='fund')rows.push({d:e.date,t:`${e.from||'姑姑'} 存入${e.item?'：'+e.item:''}`,i:e.amount,id:e.id});
+  else{if(e.payer===FUND)rows.push({d:e.date,t:e.item,o:e.amount,id:e.id});
+   if(isAdv(e))for(const r of e.repays)if(r.src===FUND)rows.push({d:r.date,t:`還給 ${e.payer}（${e.item}）`,o:r.amt,id:e.id})}
+ }
+ rows.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+ $('#tbF').innerHTML=rows.length?rows.map(r=>`<tr class="click" data-id="${esc(r.id)}" tabindex="0"><td style="white-space:nowrap">${esc(r.d)}</td><td>${esc(r.t)}</td><td class="n fin">${r.i!=null?'+'+money(r.i):''}</td><td class="n fout">${r.o!=null?'−'+money(r.o):''}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">還沒有姑姑預備金紀錄。</td></tr>';
+}
+function renderLog(){
+ $('#tbL').innerHTML=D.log.length?D.log.map(l=>`<tr><td style="white-space:nowrap">${esc(String(l.at).slice(5,16))}</td><td>${esc(l.by)}</td><td>${esc(l.text)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">尚無紀錄。</td></tr>';
+}
+
+// ---- tabs, toast, dialogs ----
+function show(v){for(const b of $$('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['list','people','fund','log'])$('#v-'+s).hidden=s!==v}
+for(const b of $$('nav.tabs button'))b.onclick=()=>show(b.dataset.v);
+for(const id of['#q','#fCat','#fPayer','#fSt','#fMonth'])$(id).addEventListener('input',renderList);
+let undoFn=null,tt=0;
+function toast(t,undo){$('#toastT').textContent=t;undoFn=undo||null;$('#toastU').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none';undoFn=null},undo?8000:3500)}
+$('#toastU').onclick=async()=>{const f=undoFn;$('#toast').style.display='none';undoFn=null;if(f)await f()};
+function openD(d){try{d.showModal()}catch{d.setAttribute('open','')}}
+for(const b of $$('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+function confirmBox(t,m){return new Promise(res=>{$('#dCT').textContent=t;$('#dCM').textContent=m;const d=$('#dC');$('#dCOk').onclick=()=>{d.onclose=null;d.close();res(true)};d.onclose=()=>res(false);openD(d)})}
+// 刪除：畫面立刻消失，背景才真的刪；「復原」一樣立刻回來
+function removeItem(kind,id,label){
+ const V=applyOps(),snap=V[kind].find(x=>x.id===id);
+ enqueue({t:'del',kind,id});
+ toast('已刪除：'+label,()=>{enqueue({t:'restore',kind,id,snap});toast('已復原')});
+}
+
+// ---- expense dialog ----
+let editing=null,photoDraft=[],viewing=null;
+// 這筆是否已經真的存在雲端（還沒存成功的新紀錄不能登記還款）
+const onServer=e=>!!e&&!(e._p&&!e._p.existed);
+$('#cats').innerHTML=CATS.map(c=>`<label><input type="radio" name="cat" value="${c}"><span>${c}</span></label>`).join('');
+function payerOpts(sel){const ps=people();$('#payerSel').innerHTML=[[FUND,'姑姑預備金（姑姑先拿出來的錢）'],[AUNT,'姑姑本人直接付'],...ps.map(p=>[p,p+'（代墊）']),['__other','其他家人代墊…']].map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');$('#payerSel').value=sel&&[FUND,AUNT,...ps].includes(sel)?sel:(sel?'__other':FUND);$('#fE').other.value=$('#payerSel').value==='__other'?(sel||''):'';syncPayer()}
+function syncPayer(){const p=$('#payerSel').value,adv=p!==FUND&&p!==AUNT;$('#otherWrap').hidden=p!=='__other';$('#fE').other.required=p==='__other';$('#repBox').hidden=!(adv&&onServer(editing));$('#repHint').hidden=!(adv&&!onServer(editing));renderRep()}
+$('#payerSel').onchange=syncPayer;
+function renderRep(){const e=editing&&entries.find(x=>x.id===editing.id);const reps=e?e.repays:[];
+ $('#repList').innerHTML=reps.length?reps.map(r=>`<div class="rep"><span>${esc(r.date)}・${esc(r.src)} 還 <b>${money(r.amt)}</b>${r.note?`<span class="small">（${esc(r.note)}）</span>`:''}</span><button type="button" class="btn dang" data-rm="${esc(r.id)}">移除</button></div>`).join(''):'<p class="small">尚未還款。</p>'}
+$('#repList').onclick=async ev=>{const b=ev.target.closest('[data-rm]');if(!b)return;const e=entries.find(x=>x.id===editing?.id);const r=e?.repays.find(x=>x.id===b.dataset.rm);
+ if(r&&await confirmBox('移除這筆還款？',`${r.date} ${r.src} 還 ${money(r.amt)}`)){removeItem('rep',r.id,'還款 '+money(r.amt));renderRep()}};
+function openE(e){
+ editing=e||null;const f=$('#fE');f.reset();
+ $('#dETitle').textContent=e?'修改這筆花費':'記一筆花費';
+ f.date.value=e?.date||today();f.amount.value=e?.amount??'';f.item.value=e?.item||'';f.method.value=e?.method||'';f.receipt.value=e?.receipt||'';f.note.value=e?.note||'';
+ for(const r of f.querySelectorAll('[name=cat]'))r.checked=r.value===(e?.cat||'住院費');
+ photoDraft=(e?.photos||[]).map(p=>({...p}));$('#phSt').textContent='';renderPh();
+ payerOpts(e?.payer);$('#del').hidden=!e;openD($('#dE'));
+}
+$('#fE').onsubmit=ev=>{
+ ev.preventDefault();const f=ev.target;
+ let payer=$('#payerSel').value;if(payer==='__other')payer=f.other.value.trim();
+ if(!payer){f.other.focus();return}
+ const body={id:editing?.id||newCid(),date:f.date.value,amount:Math.round(+f.amount.value),item:f.item.value.trim(),cat:(f.querySelector('[name=cat]:checked')||{}).value||'其他',payer,method:f.method.value,receipt:f.receipt.value||(photoDraft.length?'有':''),note:f.note.value.trim(),photos:photoDraft.filter(x=>!x.up).map(({id,type})=>({id,type}))};
+ if(editing&&repaid(editing)>body.amount){toast('已還款總額超過這筆金額，請檢查');return}
+ let p=pending.find(x=>x.key===body.id);
+ if(p&&p.state==='saving'){toast('這筆還在存檔中，請稍等一下');return}
+ const draft=photoDraft.some(x=>x.up)?[...photoDraft]:null;
+ if(p)p.body=body;else{p={key:body.id,body,existed:!!editing};pending.push(p)}
+ $('#dE').close();toast(editing?'已更新，背景存檔中':'已記下，背景存檔中');
+ runSave(p,draft);
+};
+$('#del').onclick=async()=>{const e=editing;if(!e)return;
+ if(e._p&&e._p.state==='saving'){toast('這筆還在存檔中，請稍等一下');return}
+ if(!onServer(e)){if(await confirmBox('放棄這筆？','這筆還沒存進雲端，放棄後就不會留下紀錄。')){$('#dE').close();pending=pending.filter(x=>x.key!==e.id);savePending();build();render();toast('已放棄')}return}
+ if(await confirmBox('刪除這筆？',`${e.date} ${e.item} ${money(e.amount)}`)){$('#dE').close();pending=pending.filter(x=>x.key!==e.id);savePending();removeItem('exp',e.id,e.item)}};
+$('#add').onclick=()=>openE();
+
+// ---- photos ----
+const photoCache={};
+async function photoSrc(p){if(p.local)return p.local;if(photoCache[p.id])return photoCache[p.id];const r=await api('getPhoto',pass,p.id);return photoCache[p.id]=`data:${r.type};base64,${r.b64}`}
+function renderPh(){
+ $('#phs').innerHTML=photoDraft.map((p,i)=>`<div class="ph${p.up?' upl':''}"><button type="button" class="ph" style="border:0;width:100%;height:100%" data-pv="${i}" aria-label="放大第 ${i+1} 張">${p.type==='application/pdf'?'<span class="pdf">PDF</span>':`<img data-i="${i}" alt="憑證 ${i+1}">`}</button><button type="button" class="phx" data-px="${i}" aria-label="移除這張">×</button></div>`).join('');
+ for(const img of $$('#phs img[data-i]')){const p=photoDraft[+img.dataset.i];photoSrc(p).then(s=>img.src=s).catch(()=>{img.alt='讀不到'})}
+ const n=photoDraft.filter(x=>x.up).length;$('#phSt').textContent=n?`${n} 張上傳中…（可以直接按「儲存」）`:'';
+}
+async function shrink(f){
+ if(!f.type.startsWith('image/')||f.type==='image/gif')return f;
+ try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return b||f}catch{return f}
+}
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+// 選好照片就先顯示在畫面上，上傳在背景進行；不用等上傳完才能按儲存
+$('#phIn').onchange=async ev=>{
+ const files=[...ev.target.files];ev.target.value='';
+ for(const f of files){
+  const b=await shrink(f);
+  if(b.size>12*1024*1024){toast('「'+f.name+'」檔案太大（上限約 12MB）');continue}
+  const type=b.type||f.type,item={type,local:URL.createObjectURL(b)};
+  item.up=(async()=>{
+   try{const r=await api('uploadPhoto',pass,who,{name:f.name,type,b64:await toB64(b)});
+    const i=photoDraft.indexOf(item);if(i>=0){photoDraft[i]={id:r.id,type:r.type,local:item.local};renderPh()}
+    return{id:r.id,type:r.type}}
+   catch(e){const i=photoDraft.indexOf(item);if(i>=0){photoDraft.splice(i,1);renderPh()}
+    toast('照片上傳失敗：'+(errMsg(e)||'請再試一次'));return null}
+  })();
+  photoDraft.push(item);renderPh();
+ }
+};
+let pv={list:[],i:0};
+$('#phs').onclick=ev=>{const x=ev.target.closest('[data-px]'),v=ev.target.closest('[data-pv]');
+ if(x){photoDraft.splice(+x.dataset.px,1);renderPh();$('#phSt').textContent='已移除，按「儲存」後生效'}
+ else if(v){pv.list=photoDraft;pv.i=+v.dataset.pv;showPv();openD($('#dP'))}};
+async function showPv(){const L=pv.list,p=L[pv.i];if(!p)return;
+ $('#pIdx').textContent=`${pv.i+1} / ${L.length}`;$('#pPrev').disabled=pv.i<=0;$('#pNext').disabled=pv.i>=L.length-1;
+ $('#pBody').innerHTML='<p class="small">讀取中…</p>';
+ try{const s=await photoSrc(p);
+  if(p.type==='application/pdf'){$('#pBody').innerHTML='<p>這是 PDF 檔，請到 Google 雲端硬碟的「姑姑費用記錄－收據照片」資料夾查看。</p>'}
+  else{const img=new Image();img.src=s;img.alt='憑證';$('#pBody').replaceChildren(img)}}
+ catch{$('#pBody').innerHTML='<p>讀不到這張照片。</p>'}}
+$('#pPrev').onclick=()=>{pv.i--;showPv()};$('#pNext').onclick=()=>{pv.i++;showPv()};
+
+// ---- repay ----
+let repMode=null;
+function openR(mode){
+ repMode=mode;const f=$('#fR');f.reset();f.date.value=today();f.amt.removeAttribute('max');
+ if(mode.kind==='one'){const e=entries.find(x=>x.id===editing.id);const left=owed(e);$('#dRTitle').textContent='登記這筆的還款';$('#dRHint').textContent=`這筆還差 ${money(left)}`;f.amt.value=left||''}
+ else{const o=calc().ppl[mode.name];const left=o?o.adv-o.back:0;$('#dRTitle').textContent=`結清給 ${mode.name}`;$('#dRHint').textContent=`${mode.name} 目前還沒拿回 ${money(left)}。輸入這次還的金額（可以只還一部分），會從最早的代墊依序抵掉。`;f.amt.value=left||''}
+ openD($('#dR'));
+}
+$('#repAdd').onclick=()=>openR({kind:'one'});
+$('#fR').onsubmit=async ev=>{
+ ev.preventDefault();const f=ev.target;const base={amt:Math.round(+f.amt.value),src:f.src.value,date:f.date.value,note:f.note.value.trim()};
+ if(!(base.amt>0))return;
+ let list=[];
+ if(repMode.kind==='one'){const e=entries.find(x=>x.id===editing.id);list=[{...base,id:newCid(),expenseId:e.id,payer:e.payer,item:e.item}]}
+ else{const todo=entries.filter(e=>isAdv(e)&&e.payer===repMode.name&&owed(e)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.createdAt).localeCompare(String(b.createdAt)));
+  let left=base.amt;for(const e of todo){if(left<=0)break;const x=Math.min(left,owed(e));left-=x;list.push({...base,id:newCid(),amt:x,expenseId:e.id,payer:e.payer,item:e.item})}
+  if(left>0)toast(`比還差的多了 ${money(left)}，多的部分沒有登記`)}
+ const mode=repMode;
+ $('#dR').close();
+ if(list.length){enqueue({t:'rep',list});toast(mode.kind==='one'?'已登記還款':`已登記，抵掉 ${list.length} 筆`);renderRep()}
+};
+
+// ---- fund ----
+let editingF=null;
+function openF(e){editingF=e||null;const f=$('#fF');f.reset();f.date.value=e?.date||today();f.amount.value=e?.amount??'';f.from.value=e?.from||'姑姑';f.item.value=e?.item||'';$('#dFTitle').textContent=e?'修改預備金存入':'存入姑姑預備金';$('#delF').hidden=!e;openD($('#dF'))}
+$('#addFund').onclick=()=>openF();
+$('#fF').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;
+ if(await call('saveFund',{id:editingF?.id||'',date:f.date.value,amount:Math.round(+f.amount.value),from:f.from.value.trim(),item:f.item.value.trim()})){$('#dF').close();toast('已記下')}};
+$('#delF').onclick=async()=>{const e=editingF;if(!e)return;if(await confirmBox('刪除這筆存入？',`${e.date} ${money(e.amount)}`)){$('#dF').close();removeItem('fund',e.id,'預備金存入 '+money(e.amount))}};
+
+// ---- 查看頁（點一條先看，要改再按「編輯」） ----
+function fillV(e){
+ viewing=e;
+ $('#vT').textContent=e.item||'（沒有寫項目）';$('#vAmt').textContent=money(e.amount);
+ const s=status(e);$('#vSt').innerHTML=`<span class="tag t-${s.k}">${esc(s.t)}</span>`;
+ const st=e._p?.state;$('#vSync').hidden=!(st==='saving'||st==='failed');
+ $('#vSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這筆還沒存進雲端${e._p?.err?'（'+e._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
+ const rows=[['日期',e.date],['類別',e.cat],['誰付的',e.payer===FUND?'姑姑預備金':e.payer===AUNT?'姑姑本人直接付':e.payer+'（代墊）'],['付款方式',e.method],['收據',e.receipt==='有'?'有，已保存':e.receipt==='無'?'沒有收據':''],['備註',e.note],['記錄者',e.createdBy?e.createdBy+(e.updatedBy&&e.updatedBy!==e.createdBy?`（${e.updatedBy} 修改過）`:''):'']];
+ $('#vInfo').innerHTML=rows.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+ const ph=e.photos||[];
+ $('#vPh').innerHTML=ph.length?ph.map((p,i)=>`<button type="button" data-vi="${i}" aria-label="放大第 ${i+1} 張">${p.type==='application/pdf'?'<p>PDF 憑證（請到雲端硬碟資料夾查看）</p>':`<img data-vi="${i}" alt="憑證 ${i+1}"><p class="small" data-ld>讀取中…</p>`}</button>`).join(''):'<p class="small">這筆沒有附憑證。</p>';
+ for(const img of $$('#vPh img[data-vi]')){const p=ph[+img.dataset.vi];photoSrc(p).then(s=>{img.src=s;img.nextElementSibling?.remove()}).catch(()=>{if(img.nextElementSibling)img.nextElementSibling.textContent='讀不到這張照片'})}
+ const reps=e.repays||[];
+ $('#vRep').innerHTML=isAdv(e)?`<p class="vsec">還款紀錄</p>${reps.length?reps.map(r=>`<div class="rep"><span>${esc(r.date)}・${esc(r.src)} 還 <b>${money(r.amt)}</b>${r.note?`<span class="small">（${esc(r.note)}）</span>`:''}</span></div>`).join(''):'<p class="small">還沒有還款。要登記請按「編輯」。</p>'}`:'';
+ $('#vRetry').hidden=st!=='failed';
+}
+function openV(e){fillV(e);openD($('#dV'))}
+$('#vPh').onclick=ev=>{const b=ev.target.closest('button[data-vi]');if(!b||!viewing)return;pv.list=viewing.photos||[];pv.i=+b.dataset.vi;showPv();openD($('#dP'))};
+$('#vEdit').onclick=()=>{const e=entries.find(x=>x.id===viewing?.id)||viewing;if(!e)return;
+ if(e._p&&e._p.state==='saving'){toast('還在存檔中，請稍等一下再編輯');return}
+ $('#dV').close();openE(e)};
+$('#vRetry').onclick=()=>{const p=pending.find(x=>x.key===viewing?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
+
+// ---- row clicks ----
+function openId(id){const e=entries.find(x=>x.id===id);if(e)(e.type==='fund'?openF:openV)(e)}
+for(const t of['#tb','#tbF']){$(t).addEventListener('click',ev=>{const tr=ev.target.closest('tr[data-id]');if(tr)openId(tr.dataset.id)});$(t).addEventListener('keydown',ev=>{if(ev.key==='Enter'){const tr=ev.target.closest('tr[data-id]');if(tr)openId(tr.dataset.id)}})}
+$('#tbP').onclick=ev=>{const s=ev.target.closest('[data-settle]'),v=ev.target.closest('[data-show]');
+ if(s)openR({kind:'lump',name:s.dataset.settle});
+ if(v){$('#fPayer').value=v.dataset.show;$('#fSt').value='';show('list');renderList()}};
+
+// ---- copy text ----
+$('#copy').onclick=async()=>{const c=calc();const text=[`姑姑費用記錄（${today()}）`,`總花費 ${money(c.total)}｜預備金剩 ${money(c.fundBal)}｜待還代墊 ${money(c.owedAll)}`,...Object.entries(c.ppl).map(([n,p])=>`・${n}：代墊 ${money(p.adv)}，已拿回 ${money(p.back)}，還差 ${money(Math.max(0,p.adv-p.back))}`),'',...sorted().filter(e=>e.type!=='fund').map(e=>`${e.date} ${e.item} ${money(e.amount)}（${e.payer}，${status(e).t}）`)].join('\n');
+ try{await navigator.clipboard.writeText(text);toast('已複製，可貼到 LINE')}catch{$('#copyTa').value=text;openD($('#dT'));$('#copyTa').select()}};
+$('#refresh').onclick=()=>load();
+
+// ---- start ----
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pass&&!$('#app').hidden)load(true)});
+setInterval(()=>{if(!document.hidden&&pass&&!$('#app').hidden&&!document.querySelector('dialog[open]'))load(true)},60000);
+if(pass&&who){showApp();build();render();load();retryAll()}else showLogin('');
+}
+</script>
+</body>
+</html>
