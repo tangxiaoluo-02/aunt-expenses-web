@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="姑姑記帳">
+<meta name="apple-mobile-web-app-title" content="姑姑手帳">
 <meta name="theme-color" content="#f6f1e7">
-<title>姑姑費用記錄</title>
+<title>姑姑照顧手帳</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* 和紙手帳風：米白紙色、墨色字、明體標題與金額、茶綠＝已拿回、磚紅＝還沒拿回、「結清」是紅色小印章 */
@@ -183,7 +183,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 </head>
 <body>
 <header class="band top"><div class="wrap">
- <h1>姑姑費用記錄</h1>
+ <h1>姑姑照顧手帳</h1>
  <p class="sub" id="sub">全家共用的小帳本・每筆花費、誰代墊、結清了沒</p>
  <div class="hero" id="heroBox" hidden>
   <div class="fig1"><span>至今總花費</span><b id="kTotal">—</b></div>
@@ -872,7 +872,7 @@ $('#tbP').onclick=ev=>{const s=ev.target.closest('[data-settle]'),v=ev.target.cl
  if(v){$('#fPayer').value=v.dataset.show;$('#fSt').value='';show('list');renderList()}};
 
 // ---- copy text ----
-$('#copy').onclick=async()=>{const c=calc();const text=[`姑姑費用記錄（${today()}）`,`總花費 ${money(c.total)}｜預備金剩 ${money(c.fundBal)}｜待還代墊 ${money(c.owedAll)}`,...Object.entries(c.ppl).map(([n,p])=>`・${n}：代墊 ${money(p.adv)}，已拿回 ${money(p.back)}，還差 ${money(Math.max(0,p.adv-p.back))}`),'',...sorted().filter(e=>e.type!=='fund').map(e=>`${e.date} ${e.item} ${money(e.amount)}（${e.payer}，${status(e).t}）`)].join('\n');
+$('#copy').onclick=async()=>{const c=calc();const text=[`姑姑照顧手帳・花費摘要（${today()}）`,`總花費 ${money(c.total)}｜預備金剩 ${money(c.fundBal)}｜待還代墊 ${money(c.owedAll)}`,...Object.entries(c.ppl).map(([n,p])=>`・${n}：代墊 ${money(p.adv)}，已拿回 ${money(p.back)}，還差 ${money(Math.max(0,p.adv-p.back))}`),'',...sorted().filter(e=>e.type!=='fund').map(e=>`${e.date} ${e.item} ${money(e.amount)}（${e.payer}，${status(e).t}）`)].join('\n');
  try{await navigator.clipboard.writeText(text);toast('已複製，可貼到 LINE')}catch{$('#copyTa').value=text;openD($('#dT'));$('#copyTa').select()}};
 $('#refresh').onclick=()=>load();
 
