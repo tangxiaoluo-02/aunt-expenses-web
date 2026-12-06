@@ -149,7 +149,14 @@ main.band{padding-top:12px;padding-bottom:120px}
 /* 記事 */
 .nfil{margin-bottom:10px}.nfil span{min-height:34px;padding:0 11px;font-size:14px}.nfil small{margin-left:4px;opacity:.65;font-size:12px}
 .nrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
-.nrow:hover{background:var(--card)}.nrow.npinned{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+.nrow:hover{background:var(--card)}
+.npk{display:none;flex:none;width:24px;height:24px;margin-top:2px;border:1.5px solid var(--ink);border-radius:50%;place-items:center;font-size:14px;line-height:1;color:var(--card)}
+.picking .npk{display:grid}.picking .nchk{display:none}
+.nrow.nsel,.nrow.nsel:hover{background:color-mix(in srgb,var(--indigo) 12%,transparent)}.nsel .npk{background:var(--indigo);border-color:var(--indigo)}
+#dCM{white-space:pre-line}#v-note .bar input[type=search]{flex:1 1 120px}#nPickBtn{flex:none}#nPickBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -4px 16px rgba(46,42,36,.14)}
+#nPickBar .r1{display:flex;align-items:center;gap:8px;margin-bottom:8px}#nPickBar .r1 b{flex:1;font-family:var(--serif);font-size:16px}
+#nPickBar .r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}#nPickBar .r2 .btn{padding:0 4px;font-size:14px}
+.ncatpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.ncatpick button{min-height:46px;border:0;border-radius:4px;font:inherit;font-size:16px;cursor:pointer;background:var(--cf);color:var(--ct)}.nrow.npinned{background:color-mix(in srgb,var(--soft) 55%,transparent)}
 .nmain{flex:1 1 auto}
 .nt{font-size:16px;font-weight:500;overflow-wrap:anywhere}
 .nmeta{font-size:12px;color:var(--mute);margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
@@ -184,7 +191,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 <body>
 <header class="band top"><div class="wrap">
  <h1>姑姑照顧手帳</h1>
- <p class="sub" id="sub">全家共用的小帳本・每筆花費、誰代墊、結清了沒</p>
+ <p class="sub" id="sub">全家共用的照顧手帳・花費、代墊、就醫與大小事</p>
  <div class="hero" id="heroBox" hidden>
   <div class="fig1"><span>至今總花費</span><b id="kTotal">—</b></div>
  </div>
@@ -244,7 +251,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 
  <section id="v-note" hidden>
   <p class="small">保單、就醫、檢查、身體狀況、待辦事項都可以記在這裡，也能附照片或 PDF。「置頂」的排在最上面；標了「重要」的，標題前面會有 ★。</p>
-  <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"></div>
+  <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"><button type="button" class="btn" id="nPickBtn">選取</button></div>
   <div class="chips nfil" id="nFil" role="group" aria-label="分類（可複選）"></div>
   <div id="nList"></div>
   <p class="empty" id="nEmpty" hidden></p>
@@ -259,6 +266,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 </div></main>
 
 <button class="btn pri fab" id="add" hidden>＋ 記一筆</button>
+<div id="nPickBar" hidden role="toolbar" aria-label="批次處理記事">
+ <div class="r1"><b id="nPickN">已選 0 則</b><button type="button" class="btn" id="nPickAll">全選</button><button type="button" class="btn pri" id="nPickX">完成</button></div>
+ <div class="r2"><button type="button" class="btn" id="nbCat">改分類</button><button type="button" class="btn" id="nbImp">★ 重要</button><button type="button" class="btn" id="nbPin">📌 置頂</button><button type="button" class="btn dang" id="nbDel">刪除</button></div>
+</div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU" hidden>復原</button></div>
 <div class="loading" id="loading" hidden>讀取中…</div>
 
@@ -312,6 +323,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  <div class="acts"><button type="button" class="btn" data-close>取消</button><button class="btn pri">確認</button></div>
 </form></dialog>
 
+<dialog id="dNCat"><div class="dlg"><h3 id="dNCatT" tabindex="-1" autofocus>改成哪個分類？</h3><div class="ncatpick" id="nCatPick"></div>
+ <div class="acts"><button class="btn" data-close>取消</button></div></div></dialog>
 <dialog id="dC"><div class="dlg"><h3 id="dCT">確定嗎？</h3><p id="dCM" class="small"></p>
  <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="dCOk">確定</button></div></div></dialog>
 
@@ -579,7 +592,7 @@ function renderLog(){
 
 // ---- tabs, toast, dialogs ----
 let curView='list';
-function show(v){curView=v;for(const b of $$('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['list','people','fund','note','log'])$('#v-'+s).hidden=s!==v;$('#add').textContent=v==='note'?'＋ 寫記事':'＋ 記一筆'}
+function show(v){curView=v;if(v!=='note'&&nPick)setPick(false);for(const b of $$('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['list','people','fund','note','log'])$('#v-'+s).hidden=s!==v;$('#add').textContent=v==='note'?'＋ 寫記事':'＋ 記一筆'}
 for(const b of $$('nav.tabs button'))b.onclick=()=>show(b.dataset.v);
 for(const id of['#q','#fCat','#fPayer','#fSt','#fMonth'])$(id).addEventListener('input',renderList);
 let undoFn=null,tt=0;
@@ -743,7 +756,7 @@ $('#vEdit').onclick=()=>{const e=entries.find(x=>x.id===viewing?.id)||viewing;if
 $('#vRetry').onclick=()=>{const p=pending.find(x=>x.key===viewing?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
 
 // ---- 記事 ----
-const nSel=new Set();let editingN=null,noteDraft=[],viewingN=null;
+const nSel=new Set(),nPicked=new Set();let nPick=false,nRows=[],editingN=null,noteDraft=[],viewingN=null;
 const nSt=n=>n._p&&n._p.state==='saving'?{k:'sync',t:'存檔中…'}:n._p&&n._p.state==='failed'?{k:'fail',t:'未存成功・點此重試'}:null;
 $('#nCats').innerHTML=NCATS.map(c=>`<label class="kc ${KC[c]}"><input type="radio" name="ncat" value="${c}"><span>${c}</span></label>`).join('');
 function renderNotes(){
@@ -758,8 +771,9 @@ function renderNotes(){
  const rows=notes.filter(n=>(!cs.length||cs.includes(n.cat))&&(!onlyImp||n.imp)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}${n.cat==='身體狀況'?' 病情':''}`.toLowerCase().includes(q)))
   .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
  $('#nList').innerHTML=rows.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
-  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
+  const sel=nPick&&nPicked.has(n.id);return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${sel?' nsel':''}" data-nid="${esc(n.id)}" tabindex="0"${nPick?` role="checkbox" aria-checked="${sel}"`:''}><span class="npk" aria-hidden="true">${sel?'✓':''}</span>${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
  $('#nEmpty').hidden=!!rows.length;
+ nRows=rows.map(n=>n.id);if(nPick){for(const id of[...nPicked])if(!nRows.includes(id))nPicked.delete(id);syncPick()}
  $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
 }
 // 點「全部」清除；點其他標籤是加入或取消（可以同時選好幾個）
@@ -800,9 +814,10 @@ function toggleDone(id){
   quickSaveNote(n,{done:nd});return}
  enqueue({t:'done',id,done:nd});toast(nd?'已完成：'+n.title:'已改回未完成');
 }
-$('#nList').addEventListener('click',ev=>{const c=ev.target.closest('[data-chk]');if(c){toggleDone(c.dataset.chk);return}
+$('#nList').addEventListener('click',ev=>{if(nPick){const r=ev.target.closest('[data-nid]');if(r){const id=r.dataset.nid;nPicked.has(id)?nPicked.delete(id):nPicked.add(id);renderNotes()}return}
+ const c=ev.target.closest('[data-chk]');if(c){toggleDone(c.dataset.chk);return}
  const r=ev.target.closest('[data-nid]');if(r){const n=notes.find(x=>x.id===r.dataset.nid);if(n)openNV(n)}});
-$('#nList').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('[data-nid]')){const n=notes.find(x=>x.id===ev.target.dataset.nid);if(n)openNV(n)}});
+$('#nList').addEventListener('keydown',ev=>{if((ev.key==='Enter'||(nPick&&ev.key===' '))&&ev.target.matches('[data-nid]')){if(nPick){ev.preventDefault();ev.target.click();return}const n=notes.find(x=>x.id===ev.target.dataset.nid);if(n)openNV(n)}});
 // ---- 核取清單：內容裡以 ☐／☑ 開頭的行就是清單項目 ----
 const CK=/^(\s*)([☐☑])\s?(.*)$/;
 function ckCount(body){let all=0,on=0;for(const l of String(body||'').split('\n')){const m=l.match(CK);if(m){all++;if(m[2]==='☑')on++}}return{all,on}}
@@ -819,10 +834,62 @@ function bodyHtml(body){
   out+=`<button type="button" class="cli${on?' on':''}" data-li="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><span>${esc(m[3])||'（空白項目）'}</span></button>`});
  flush();return out;
 }
+const noteBase=n=>({id:n.id,date:n.date,time:n.time||'',imp:!!n.imp,cat:n.cat,title:n.title,body:n.body||'',owner:n.owner||'',done:!!n.done,pin:!!n.pin,files:(n.files||[]).map(({id,type,name})=>({id,type,name}))});
+// ---- 批次處理（選取模式）----
+function setPick(on){nPick=on;nPicked.clear();document.body.classList.toggle('picking',on);$('#nPickBar').hidden=!on;$('#add').hidden=on;$('#nPickBtn').textContent=on?'取消選取':'選取';renderNotes()}
+function pickedNotes(){return notes.filter(n=>nPicked.has(n.id))}
+function syncPick(){const L=pickedNotes(),k=L.length;$('#nPickN').textContent=`已選 ${k} 則`;
+ $('#nPickAll').textContent=k&&k===nRows.length?'全不選':'全選';
+ $('#nbImp').hidden=!V2();$('#nbImp').textContent=k&&L.every(n=>n.imp)?'取消 ★':'★ 重要';
+ $('#nbPin').textContent=k&&L.every(n=>n.pin)?'取消 📌':'📌 置頂'}
+// 一次改很多則：先全部反映在畫面，再一則一則送（後端有鎖，一起送容易排隊逾時）。
+// 每一則都一定會變成「已存」或「未存成功」，失敗的留在手機、可以點那一則重試
+async function batchSave(items,msg){
+ const ps=[];let skip=0;
+ for(const[n,ch]of items){let p=pending.find(x=>x.key===n.id);
+  if(p&&p.state==='saving'){skip++;continue}
+  const body={...noteBase(n),...ch};
+  if(p)p.body=body;else{p={key:n.id,kind:'note',body,existed:onServer(n)};pending.push(p)}
+  p.state='saving';p.err='';ps.push(p)}
+ savePending();setPick(false);build();render();
+ toast(msg+(skip?`（有 ${skip} 則正在存檔，先跳過）`:''));
+ let fail=0,last='',stop=false;
+ for(const p of ps){
+  if(stop){p.state='failed';p.err=last;continue}
+  for(;;){try{await api('saveNote',pass,who,p.body);if(p.again){p.again=false;continue}p.state='saved';p.savedAt=Date.now()}
+   catch(e){last=errMsg(e)||'連線失敗';fail++;p.again=false;p.state='failed';p.err=last;if(/通關密語/.test(last))stop=true}
+   break}
+  savePending();build();render()}
+ if(stop){showLogin(last);return}
+ if(fail)toast(`有 ${fail} 則還沒存進雲端（${last}）。點那一則可以重試`);
+ await load(true);
+}
+$('#nPickBtn').onclick=()=>setPick(!nPick);
+$('#nPickX').onclick=()=>setPick(false);
+$('#nPickAll').onclick=()=>{if(nPicked.size&&nPicked.size===nRows.length)nPicked.clear();else nRows.forEach(id=>nPicked.add(id));renderNotes()};
+function needPick(){if(nPicked.size)return false;toast('請先點選要處理的記事');return true}
+$('#nCatPick').innerHTML=NCATS.map(c=>`<button type="button" class="${KC[c]}" data-cat="${c}">${c}</button>`).join('');
+$('#nbCat').onclick=()=>{if(needPick())return;$('#dNCatT').textContent=`把 ${nPicked.size} 則改成哪個分類？`;openD($('#dNCat'))};
+$('#nCatPick').onclick=ev=>{const b=ev.target.closest('[data-cat]');if(!b)return;const c=b.dataset.cat;$('#dNCat').close();
+ const L=pickedNotes().filter(n=>n.cat!==c);if(!L.length){setPick(false);toast('選的記事本來就是「'+c+'」');return}
+ batchSave(L.map(n=>[n,c==='待辦'?{cat:c}:{cat:c,owner:'',done:false}]),`已把 ${L.length} 則改成「${c}」，背景存檔中`)};
+$('#nbImp').onclick=()=>{if(needPick())return;const L=pickedNotes(),on=!L.every(n=>n.imp);
+ batchSave(L.filter(n=>!!n.imp!==on).map(n=>[n,{imp:on}]),on?`已標 ${L.length} 則為重要，背景存檔中`:`已取消 ${L.length} 則的重要，背景存檔中`)};
+$('#nbPin').onclick=()=>{if(needPick())return;const L=pickedNotes(),on=!L.every(n=>n.pin);
+ batchSave(L.filter(n=>!!n.pin!==on).map(n=>[n,{pin:on}]),on?`已置頂 ${L.length} 則，背景存檔中`:`已取消 ${L.length} 則的置頂，背景存檔中`)};
+$('#nbDel').onclick=async()=>{if(needPick())return;const L=pickedNotes();
+ const busy=L.filter(n=>n._p&&n._p.state==='saving'),ok=L.filter(n=>!busy.includes(n));
+ if(!ok.length){toast('選的記事都還在存檔中，請稍等一下');return}
+ const names=ok.slice(0,3).map(n=>'・'+n.title).join('\n')+(ok.length>3?`\n…等 ${ok.length} 則`:'');
+ if(!await confirmBox(`刪除 ${ok.length} 則記事？`,names+(busy.length?`\n（另有 ${busy.length} 則正在存檔，先不刪）`:'')))return;
+ const V=applyOps(),snaps=[];
+ for(const n of ok){const was=onServer(n);pending=pending.filter(x=>x.key!==n.id);
+  if(was){const snap=V.note.find(x=>x.id===n.id);snaps.push({id:n.id,snap});for(const x of ops)if(x.state==='failed')x.state='queued';ops.push({t:'del',kind:'note',id:n.id,state:'queued'})}}
+ savePending();saveOps();setPick(false);build();render();work();
+ toast(`已刪除 ${ok.length} 則記事`,snaps.length?()=>{for(const{id,snap}of snaps)ops.push({t:'restore',kind:'note',id,snap,state:'queued'});saveOps();build();render();work();toast('已復原')}:null)};
 // 只改內容或完成狀態時用：立刻反映在畫面上，背景存檔；存檔中又改，會在存完後自動再存一次最新的
 function quickSaveNote(n,ch){
- const base={id:n.id,date:n.date,time:n.time||'',imp:!!n.imp,cat:n.cat,title:n.title,body:n.body||'',owner:n.owner||'',done:!!n.done,pin:!!n.pin,files:(n.files||[]).map(({id,type,name})=>({id,type,name}))};
- let p=pending.find(x=>x.key===n.id);const body={...base,...ch};
+ let p=pending.find(x=>x.key===n.id);const body={...noteBase(n),...ch};
  if(p){p.body=body;if(p.state==='saving'){p.again=true;savePending();build();render();return}}
  else{p={key:n.id,kind:'note',body,existed:onServer(n)};pending.push(p)}
  runSave(p,null);
