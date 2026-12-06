@@ -166,7 +166,16 @@ main.band{padding-top:12px;padding-bottom:120px}
 .nprog{color:var(--teal)}
 .nstar{color:light-dark(#b07d1a,#e3b75a);margin-right:2px}
 /* 就醫＝重大資訊：標題用磚紅色、標籤加框，和日常的身體狀況觀察區分 */
-.nmed .nt{color:var(--rasp);font-weight:700}.tag.t-med{background:none;color:var(--rasp);border:1px solid var(--rasp)}
+.k-pol{--cf:light-dark(#f3e6c8,#352a14);--ct:light-dark(#7a5512,#e3c27a)}
+.k-med{--cf:light-dark(#f6e1db,#3d221c);--ct:light-dark(#8f3524,#f0a08c)}
+.k-exam{--cf:light-dark(#dfe7f1,#1f2a37);--ct:light-dark(#2f4d72,#9fc0e4)}
+.k-body{--cf:light-dark(#e3eadc,#233024);--ct:light-dark(#3f5c42,#a3c7a6)}
+.k-todo{--cf:light-dark(#e8e3f2,#2a2536);--ct:light-dark(#4f4380,#bdb2e6)}
+.k-oth{--cf:var(--soft);--ct:var(--mute)}
+.k-imp{--cf:light-dark(#f5ebd2,#352b16);--ct:light-dark(#8a6113,#e3b75a)}
+.tag.kc{background:var(--cf);color:var(--ct)}
+.chips .kc span{background:var(--cf);color:var(--ct);border-color:transparent}
+.chips .kc input:checked+span{background:var(--ct);color:var(--card);border-color:var(--ct)}
 .vph p{margin:14px}
 .ckl{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}.ckl input{width:20px;height:20px;min-height:0;margin:0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px}
@@ -234,7 +243,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  </section>
 
  <section id="v-note" hidden>
-  <p class="small">保單、就醫、身體狀況、待辦事項都可以記在這裡，也能附照片或 PDF。「置頂」的排在最上面；標了「重要」的，標題前面會有 ★。</p>
+  <p class="small">保單、就醫、檢查、身體狀況、待辦事項都可以記在這裡，也能附照片或 PDF。「置頂」的排在最上面；標了「重要」的，標題前面會有 ★。</p>
   <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"></div>
   <div class="chips nfil" id="nFil" role="group" aria-label="分類（可複選）"></div>
   <div id="nList"></div>
@@ -367,7 +376,9 @@ const CATS=['住院費','醫療檢查','藥品','看護','醫材用品','交通'
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 let pass=store.get('aunt_pass'),who=store.get('aunt_who');
 let D={exp:[],rep:[],fund:[],log:[]},entries=[],notes=[];
-const NCATS=['保單','就醫','身體狀況','待辦','其他'];
+const NCATS=['保單','就醫','檢查','身體狀況','待辦','其他'];
+const KC={'保單':'k-pol','就醫':'k-med','檢查':'k-exam','身體狀況':'k-body','待辦':'k-todo','其他':'k-oth','★':'k-imp'};
+const catTag=c=>`<span class="tag kc ${KC[c]||'k-oth'}">${esc(c)}</span>`;
 const V2=()=>(D.ver||0)>=2;   // 後端已更新：記事支援「時間」和「重要」
 
 // ---- server calls ----
@@ -734,20 +745,20 @@ $('#vRetry').onclick=()=>{const p=pending.find(x=>x.key===viewing?.id);if(!p)ret
 // ---- 記事 ----
 const nSel=new Set();let editingN=null,noteDraft=[],viewingN=null;
 const nSt=n=>n._p&&n._p.state==='saving'?{k:'sync',t:'存檔中…'}:n._p&&n._p.state==='failed'?{k:'fail',t:'未存成功・點此重試'}:null;
-$('#nCats').innerHTML=NCATS.map(c=>`<label><input type="radio" name="ncat" value="${c}"><span>${c}</span></label>`).join('');
+$('#nCats').innerHTML=NCATS.map(c=>`<label class="kc ${KC[c]}"><input type="radio" name="ncat" value="${c}"><span>${c}</span></label>`).join('');
 function renderNotes(){
  const has=Array.isArray(D.note);$('#tabNote').hidden=!has;   // 後端還沒更新時先不顯示這個分頁
  if(!has&&curView==='note')show('list');
  const cnt=c=>notes.filter(n=>n.cat===c&&!(c==='待辦'&&n.done)).length;
  const imps=notes.filter(n=>n.imp).length;
- $('#nFil').innerHTML=[['','全部',notes.length],...NCATS.map(c=>[c,c,cnt(c)]),...(V2()?[['★','★ 重要',imps]]:[])].map(([v,t,k])=>`<label><input type="checkbox" name="nf" value="${v}"${v?(nSel.has(v)?' checked':''):(nSel.size?'':' checked')}><span>${t}${k?`<small>${k}</small>`:''}</span></label>`).join('');
+ $('#nFil').innerHTML=[['','全部',notes.length],...NCATS.map(c=>[c,c,cnt(c)]),...(V2()?[['★','★ 重要',imps]]:[])].map(([v,t,k])=>`<label${v?` class="kc ${KC[v]}"`:''}><input type="checkbox" name="nf" value="${v}"${v?(nSel.has(v)?' checked':''):(nSel.size?'':' checked')}><span>${t}${k?`<small>${k}</small>`:''}</span></label>`).join('');
  const q=$('#nq').value.trim().toLowerCase();
  const onlyTodo=nSel.size===1&&nSel.has('待辦'),cs=[...nSel].filter(v=>v!=='★'),onlyImp=nSel.has('★');
  // 分類之間是「或」，再加「★ 重要」就是「只看其中重要的」
  const rows=notes.filter(n=>(!cs.length||cs.includes(n.cat))&&(!onlyImp||n.imp)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}${n.cat==='身體狀況'?' 病情':''}`.toLowerCase().includes(q)))
   .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
  $('#nList').innerHTML=rows.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
-  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${n.cat==='就醫'?' nmed':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span><span class="tag${n.cat==='就醫'?' t-med':''}">${esc(n.cat)}</span>${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
+  return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}" data-nid="${esc(n.id)}" tabindex="0">${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
  $('#nEmpty').hidden=!!rows.length;
  $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
 }
@@ -835,7 +846,7 @@ function fillNV(n){
  viewingN=n;const todo=n.cat==='待辦';
  $('#nvT').innerHTML=(n.imp?'<span class="nstar">★</span>':'')+(n.pin?'📌 ':'')+esc(n.title||'（沒有標題）');
  const by=n.createdBy?n.createdBy+(n.updatedBy&&n.updatedBy!==n.createdBy?`（${n.updatedBy} 修改過）`:''):'';
- $('#nvMeta').innerHTML=`<span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span><span class="tag${n.cat==='就醫'?' t-med':''}">${esc(n.cat)}</span>${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
+ $('#nvMeta').innerHTML=`<span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
  const st=n._p?.state;$('#nvSync').hidden=!(st==='saving'||st==='failed');
  $('#nvSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這則還沒存進雲端${n._p?.err?'（'+n._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
  $('#nvBody').innerHTML=bodyHtml(n.body||'');$('#nvBody').hidden=!n.body;
