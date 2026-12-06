@@ -159,7 +159,7 @@ main.band{padding-top:12px;padding-bottom:120px}
 .nchk.on{background:var(--teal);border-color:var(--teal)}
 .ndone .nt{text-decoration:line-through;color:var(--mute)}
 .nvmeta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute);margin:-6px 0 14px}
-.nvbody{overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:0 0 16px}.nvtxt{white-space:pre-wrap}
+.nvbody{overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:0 0 16px}.nvtxt{white-space:pre-wrap}.tel{color:var(--indigo);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .cli{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:8px 0;font:inherit;line-height:1.6;color:inherit;cursor:pointer;min-height:44px}
 .cli i{flex:none;width:22px;height:22px;margin-top:1px;border:1.5px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:14px;line-height:1;color:#fff}
 .cli.on i{background:var(--teal);border-color:var(--teal)}.cli.on span{text-decoration:line-through;color:var(--mute)}
@@ -806,8 +806,15 @@ $('#nList').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.match
 // ---- 核取清單：內容裡以 ☐／☑ 開頭的行就是清單項目 ----
 const CK=/^(\s*)([☐☑])\s?(.*)$/;
 function ckCount(body){let all=0,on=0;for(const l of String(body||'').split('\n')){const m=l.match(CK);if(m){all++;if(m[2]==='☑')on++}}return{all,on}}
+// 電話號碼變成可以點的撥號連結：09xx 手機、02-xxxxxxxx 市話；「#123／分機 123／轉 123」會在接通後自動撥分機
+const TEL=/(^|[^\d])(\(?0\d{1,3}\)?[-\s]?\d{3,4}[-\s]?\d{3,4})(?:\s*(?:#|＃|分機|轉|ext\.?)\s*(\d{1,6}))?(?!\d)/gi;
+function telHtml(t){let out='',last=0;t=String(t);TEL.lastIndex=0;let m;
+ while((m=TEL.exec(t))){const num=m[2].replace(/\D/g,'');if(num.length<9||num.length>10){TEL.lastIndex=m.index+m[1].length+1;continue}
+  const st=m.index+m[1].length,en=m.index+m[0].length;
+  out+=esc(t.slice(last,st))+`<a class="tel" href="tel:${num}${m[3]?','+m[3]:''}">${esc(t.slice(st,en))}</a>`;last=en}
+ return out+esc(t.slice(last))}
 function bodyHtml(body){
- let out='',txt=[];const flush=()=>{if(txt.length){out+=`<div class="nvtxt">${esc(txt.join('\n'))}</div>`;txt=[]}};
+ let out='',txt=[];const flush=()=>{if(txt.length){out+=`<div class="nvtxt">${telHtml(txt.join('\n'))}</div>`;txt=[]}};
  String(body).split('\n').forEach((l,i)=>{const m=l.match(CK);if(!m){txt.push(l);return}flush();const on=m[2]==='☑';
   out+=`<button type="button" class="cli${on?' on':''}" data-li="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><span>${esc(m[3])||'（空白項目）'}</span></button>`});
  flush();return out;
