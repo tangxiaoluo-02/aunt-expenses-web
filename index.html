@@ -156,7 +156,19 @@ main.band{padding-top:12px;padding-bottom:120px}
 .npk{display:none;flex:none;width:24px;height:24px;margin-top:2px;border:1.5px solid var(--ink);border-radius:50%;place-items:center;font-size:14px;line-height:1;color:var(--card)}
 .picking .npk{display:grid}.picking .nchk{display:none}
 .nrow.nsel,.nrow.nsel:hover{background:color-mix(in srgb,var(--indigo) 12%,transparent)}.nsel .npk{background:var(--indigo);border-color:var(--indigo)}
-#dCM{white-space:pre-line}#v-note .bar input[type=search]{flex:1 1 120px}#nPickBtn{flex:none}#nPickBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -4px 16px rgba(46,42,36,.14)}
+#dCM{white-space:pre-line}#v-note .bar input[type=search]{flex:1 1 120px}#nPickBtn,#nCalBtn{flex:none}
+#nCal{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 8px 8px;margin-bottom:12px}
+.calh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.calh b{flex:1;text-align:center;font-family:var(--serif);font-size:17px;letter-spacing:.06em}
+.calh .btn{min-height:38px;padding:0 12px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.calw{text-align:center;font-size:12px;color:var(--mute);padding:2px 0 4px}.calw.we{color:var(--rasp)}
+.cald{min-height:48px;border:0;border-radius:4px;background:none;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:5px 0 3px;cursor:pointer}
+.cald:disabled{visibility:hidden}.cald .dn{font-size:15px;line-height:1.2;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cald.today .dn{border:1.5px solid var(--ink)}.cald.on{background:var(--ink);color:var(--bg)}.cald.on.today .dn{border-color:var(--bg)}
+.cald .dots{display:flex;gap:2px;height:7px;align-items:center}.cald .dots i{width:6px;height:6px;border-radius:50%;background:var(--ct)}
+.cald .dots .st{width:auto;height:auto;background:none;font-style:normal;font-size:9px;line-height:1;color:light-dark(#b07d1a,#e3b75a)}
+.cald:not(:disabled):hover:not(.on){background:var(--soft)}
+.calday{font-family:var(--serif);font-size:15px;margin:4px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}#nPickBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -4px 16px rgba(46,42,36,.14)}
 #nPickBar .r1{display:flex;align-items:center;gap:8px;margin-bottom:8px}#nPickBar .r1 b{flex:1;font-family:var(--serif);font-size:16px}
 #nPickBar .r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}#nPickBar .r2 .btn{padding:0 4px;font-size:14px}
 .ncatpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.ncatpick button{min-height:46px;border:0;border-radius:4px;font:inherit;font-size:16px;cursor:pointer;background:var(--cf);color:var(--ct)}.nrow.npinned{background:color-mix(in srgb,var(--soft) 55%,transparent)}
@@ -254,8 +266,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 
  <section id="v-note" hidden>
   <p class="small">保單、就醫、檢查、身體狀況、待辦事項都可以記在這裡，也能附照片或 PDF。「置頂」的排在最上面；標了「重要」的，標題前面會有 ★。</p>
-  <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"><button type="button" class="btn" id="nPickBtn">選取</button></div>
+  <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"><button type="button" class="btn" id="nCalBtn">📅 月曆</button><button type="button" class="btn" id="nPickBtn">選取</button></div>
   <div class="chips nfil" id="nFil" role="group" aria-label="分類（可複選）"></div>
+  <div id="nCal" hidden></div><p class="calday" id="nCalDay" hidden></p>
   <div id="nList"></div>
   <p class="empty" id="nEmpty" hidden></p>
  </section>
@@ -759,7 +772,7 @@ $('#vEdit').onclick=()=>{const e=entries.find(x=>x.id===viewing?.id)||viewing;if
 $('#vRetry').onclick=()=>{const p=pending.find(x=>x.key===viewing?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
 
 // ---- 記事 ----
-const nSel=new Set(),nPicked=new Set();let nPick=false,nRows=[],editingN=null,noteDraft=[],viewingN=null;
+const nSel=new Set(),nPicked=new Set();let nCal=store.get('aunt_ncal')==='1',calYM=today().slice(0,7),calDay=today(),nPick=false,nRows=[],editingN=null,noteDraft=[],viewingN=null;
 const nSt=n=>n._p&&n._p.state==='saving'?{k:'sync',t:'存檔中…'}:n._p&&n._p.state==='failed'?{k:'fail',t:'未存成功・點此重試'}:null;
 $('#nCats').innerHTML=NCATS.map(c=>`<label class="kc ${KC[c]}"><input type="radio" name="ncat" value="${c}"><span>${c}</span></label>`).join('');
 function renderNotes(){
@@ -773,12 +786,31 @@ function renderNotes(){
  // 分類之間是「或」，再加「★ 重要」就是「只看其中重要的」
  const rows=notes.filter(n=>(!cs.length||cs.includes(n.cat))&&(!onlyImp||n.imp)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}${n.cat==='身體狀況'?' 病情':''}`.toLowerCase().includes(q)))
   .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
- $('#nList').innerHTML=rows.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
+ // 月曆模式：月曆上的小圓點跟著篩選結果；下方只列出點選的那一天（依時間由早到晚）
+ $('#nCal').hidden=!nCal;$('#nCalBtn').textContent=nCal?'☰ 列表':'📅 月曆';
+ let shown=rows;
+ if(nCal){renderCal(rows);shown=calDay?rows.filter(n=>n.date===calDay).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||''))):[]}
+ $('#nCalDay').hidden=!(nCal&&calDay);if(nCal&&calDay){const d=new Date(calDay+'T00:00');$('#nCalDay').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）・${shown.length} 則`}
+ $('#nList').innerHTML=shown.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
   const sel=nPick&&nPicked.has(n.id);return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${sel?' nsel':''}" data-nid="${esc(n.id)}" tabindex="0"${nPick?` role="checkbox" aria-checked="${sel}"`:''}><span class="npk" aria-hidden="true">${sel?'✓':''}</span>${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
- $('#nEmpty').hidden=!!rows.length;
- nRows=rows.map(n=>n.id);if(nPick){for(const id of[...nPicked])if(!nRows.includes(id))nPicked.delete(id);syncPick()}
- $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
+ $('#nEmpty').hidden=!!shown.length;
+ nRows=shown.map(n=>n.id);if(nPick){for(const id of[...nPicked])if(!nRows.includes(id))nPicked.delete(id);syncPick()}
+ $('#nEmpty').textContent=nCal?(calDay?'這天沒有記事。':'點月曆上的日期，看那天的記事。'):notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
 }
+function renderCal(rows){
+ const [Y,M]=calYM.split('-').map(Number),first=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate(),td=today();
+ const by={};for(const n of rows)if(String(n.date).startsWith(calYM))(by[n.date]??=[]).push(n);
+ let h=`<div class="calh"><button type="button" class="btn" data-cm="-1" aria-label="上個月">‹</button><b>${Y} 年 ${M} 月</b><button type="button" class="btn" data-cm="1" aria-label="下個月">›</button><button type="button" class="btn" data-cm="0">今天</button></div><div class="calg">`;
+ h+=[...'日一二三四五六'].map((w,i)=>`<div class="calw${i===0||i===6?' we':''}">${w}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<button type="button" class="cald" disabled tabindex="-1"></button>';
+ for(let d=1;d<=days;d++){const ds=`${calYM}-${pad(d)}`,L=by[ds]||[],cats=NCATS.filter(c=>L.some(n=>n.cat===c));
+  h+=`<button type="button" class="cald${ds===td?' today':''}${ds===calDay?' on':''}" data-day="${ds}" aria-pressed="${ds===calDay}" aria-label="${M} 月 ${d} 日${L.length?`，${L.length} 則`:''}"><span class="dn">${d}</span><span class="dots">${cats.slice(0,4).map(c=>`<i class="${KC[c]}"></i>`).join('')}${L.some(n=>n.imp)?'<i class="st">★</i>':''}</span></button>`}
+ $('#nCal').innerHTML=h+'</div>';
+}
+$('#nCal').addEventListener('click',ev=>{const m=ev.target.closest('[data-cm]'),d=ev.target.closest('[data-day]');
+ if(m){const k=+m.dataset.cm;if(!k){calYM=today().slice(0,7);calDay=today()}else{const[Y,M]=calYM.split('-').map(Number),x=new Date(Y,M-1+k,1);calYM=x.getFullYear()+'-'+pad(x.getMonth()+1);calDay=''}renderNotes();return}
+ if(d){calDay=d.dataset.day===calDay?'':d.dataset.day;renderNotes()}});
+$('#nCalBtn').onclick=()=>{nCal=!nCal;store.set('aunt_ncal',nCal?'1':'');if(nCal){calYM=today().slice(0,7);calDay=today()}renderNotes()};
 // 點「全部」清除；點其他標籤是加入或取消（可以同時選好幾個）
 $('#nFil').addEventListener('change',ev=>{const v=ev.target.value;if(!v)nSel.clear();else if(nSel.has(v))nSel.delete(v);else nSel.add(v);renderNotes()});
 $('#nq').addEventListener('input',renderNotes);
@@ -788,7 +820,7 @@ function openN(n){
  editingN=n||null;const f=$('#fN');f.reset();
  $('#dNTitle').textContent=n?'修改記事':'寫一則記事';
  const one=[...nSel].filter(v=>v!=='★'),cat=n?.cat||(one.length===1?one[0]:'其他');for(const r of f.querySelectorAll('[name=ncat]'))r.checked=r.value===cat;
- const now=new Date();f.date.value=n?.date||today();f.ntime.value=n?n.time||'':pad(now.getHours())+':'+pad(now.getMinutes());f.imp.checked=!!n?.imp;$('#nTimeW').hidden=$('#nImpW').hidden=!V2();
+ const now=new Date();f.date.value=n?.date||(nCal&&calDay)||today();f.ntime.value=n?n.time||'':pad(now.getHours())+':'+pad(now.getMinutes());f.imp.checked=!!n?.imp;$('#nTimeW').hidden=$('#nImpW').hidden=!V2();
  f.ntitle.value=n?.title||'';f.nbody.value=n?.body||'';f.owner.value=n?.owner||'';f.done.checked=!!n?.done;f.pin.checked=!!n?.pin;
  noteDraft=(n?.files||[]).map(p=>({...p}));renderNPh();syncTodo();syncMk();$('#delN').hidden=!n;openD($('#dN'));
 }
