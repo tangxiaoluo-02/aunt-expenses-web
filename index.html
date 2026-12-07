@@ -3,6 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
+<meta name="build" content="20261207201237">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -83,6 +84,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--card)}
 #dV .acts,#dNV .acts{position:sticky;bottom:-20px;background:var(--bg);margin:0 -22px -20px;padding:12px 22px 16px;border-top:1px solid var(--line)}
 .vsec{font-family:var(--serif);font-size:14px;letter-spacing:.1em;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .small{font-size:13px;color:var(--mute)}
+#updBar{display:flex;align-items:center;gap:10px;border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--card))}#updBar span{flex:1}#updBar[hidden]{display:none}
 .note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:0 0 16px;font-size:15px}
 section>p.small{border-left:3px solid var(--line);padding-left:12px;margin:0 0 16px;line-height:1.7}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 18px rgba(46,42,36,.22);border-radius:6px;padding:0 26px;min-height:52px;font-size:17px}
@@ -222,6 +224,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  </form>
 
  <div id="app" hidden>
+ <div class="note" id="updBar" hidden role="status"><span>✨ 網頁有新版本</span><button type="button" class="btn pri" id="updGo">點這裡更新</button></div>
  <p class="note" id="status" hidden></p>
  <nav class="tabs" role="tablist">
   <button role="tab" data-v="list" aria-selected="true">花費明細</button>
@@ -414,6 +417,19 @@ const V2=()=>(D.ver||0)>=2;   // 後端已更新：記事支援「時間」和�
 // 每個請求保證一定有結果：伺服器沒回應時，逾時視為失敗（不會永遠卡住）
 // 同一份網頁兩種用法：放在 Apps Script 裡用 google.script.run；放在自己的網址（GitHub Pages）就用 API_URL 呼叫
 const API_URL='https://script.google.com/macros/s/AKfycbyvbPiaeG4Y_SogTxkr7ckEzNg0DluNUZGd0tIX6ZZP4lOVHCkqpacFK1JsihKWaLxx/exec';
+// ---- 新版本提示：發布時會在 <meta name="build"> 蓋上版本戳記；切回網頁或每 15 分鐘檢查一次，有新版就在上方提示（不強制更新） ----
+const BUILD=(document.querySelector('meta[name=build]')||{}).content||'';
+let updNew='',updAt=0;
+if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);   // 更新後把網址上的 ?v= 拿掉
+async function checkUpdate(force){
+ if(!BUILD||updNew||(!force&&Date.now()-updAt<60000))return;updAt=Date.now();
+ try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
+  const m=t.match(/<meta name="build" content="([^"]+)"/);
+  if(m&&m[1]!==BUILD){updNew=m[1];document.getElementById('updBar').hidden=false}}catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+window.addEventListener('online',()=>checkUpdate(true));
+setInterval(()=>checkUpdate(true),15*60000);setTimeout(()=>checkUpdate(true),20000);
 const inGAS=!!(window.google&&google.script&&google.script.run);
 const api=(fn,...args)=>new Promise((res,rej)=>{let done=false;
  const t=setTimeout(()=>{if(!done){done=true;rej(new Error('連線逾時，請檢查網路'))}},fn==='uploadPhoto'?120000:45000);
@@ -501,6 +517,10 @@ function applyOps(){
  }
  return V;
 }
+document.getElementById('updGo').onclick=()=>{
+ if(pending.some(p=>p.state==='saving')||ops.some(o=>o.state==='saving'||o.state==='queued')||photoDraft.some(x=>x.up)||noteDraft.some(x=>x.up)){toast('還有資料正在存檔，等存完再按一次更新');return}
+ if(document.querySelector('dialog[open]')){toast('請先儲存或關閉正在編輯的視窗，再按更新');return}
+ location.replace(location.pathname+'?v='+encodeURIComponent(updNew)+location.hash)};
 function retryAll(){for(const p of pending)if(p.state==='failed')runSave(p,null);if(ops.some(o=>o.state==='failed')){for(const x of ops)if(x.state==='failed')x.state='queued';work()}showOps()}
 window.addEventListener('beforeunload',ev=>{if(ops.some(o=>o.state==='saving'||o.state==='queued')||pending.some(p=>p.state==='saving')||photoDraft.some(x=>x.up)||noteDraft.some(x=>x.up)){ev.preventDefault();ev.returnValue=''}});
 async function call(fn,...args){$('#loading').hidden=false;try{const r=await api(fn,pass,who,...args);await load(true);return r??true}catch(e){$('#loading').hidden=true;handleErr(e);return null}}
