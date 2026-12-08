@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261207201237">
+<meta name="build" content="20261208222306">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -14,7 +14,7 @@
 <title>姑姑照顧手帳</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* 和紙手帳風：米白紙色、墨色字、明體標題與金額、茶綠＝已拿回、磚紅＝還沒拿回、「結清」是紅色小印章 */
+/* 和紙手帳風：米白紙色、墨色字、明體標題與金額、茶綠＝已拿回、磚紅＝還沒拿回、「已結清」是茶綠色斜印章 */
 :root{color-scheme:light dark;
  --bg:light-dark(#f6f1e7,#1c1915);--ink:light-dark(#2e2a24,#efe7da);--mute:light-dark(#8a7f6e,#a99d8b);
  --band:light-dark(#f6f1e7,#1c1915);--line:light-dark(#ddd3c2,#3a342c);--card:light-dark(#fbf8f1,#25211c);
@@ -69,7 +69,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--card)}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:3px;white-space:nowrap;background:var(--soft);color:var(--mute);letter-spacing:.03em}
 .t-open{background:none;color:var(--rasp);border:1px solid var(--rasp)}
 .t-part{background:none;border:1px dashed var(--rasp);color:var(--rasp)}
-.t-done{background:none;color:var(--rasp);border:1.5px solid var(--rasp);font-family:var(--serif);font-weight:700;letter-spacing:.15em;padding:0 6px;transform:rotate(-7deg);opacity:.85}
+.t-done{background:none;color:var(--teal);border:1.5px solid var(--teal);font-family:var(--serif);font-weight:700;letter-spacing:.15em;padding:0 6px;transform:rotate(-7deg);opacity:.85}
 .t-paid{background:none;color:var(--mute);border:1px solid var(--line)}
 .t-fund{background:none;color:var(--teal);border:1px solid var(--teal)}
 .adv{color:var(--indigo);font-weight:500}
@@ -142,6 +142,7 @@ main.band{padding-top:12px;padding-bottom:120px}
  button.fab{left:0;right:0;bottom:0;width:100%;border-radius:0;min-height:60px;padding:8px 16px max(8px,env(safe-area-inset-bottom));font-size:18px;letter-spacing:.3em;box-shadow:0 -4px 16px rgba(46,42,36,.14)}
  .toast{bottom:84px}
  .acts .btn{flex:1 1 auto}}
+@media(max-width:430px){nav.tabs .lg2{display:none}}
 @media(max-width:400px){nav.tabs button{font-size:13px;padding:10px 0}nav.tabs .lg{display:none}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
 
@@ -158,8 +159,8 @@ main.band{padding-top:12px;padding-bottom:120px}
 .npk{display:none;flex:none;width:24px;height:24px;margin-top:2px;border:1.5px solid var(--ink);border-radius:50%;place-items:center;font-size:14px;line-height:1;color:var(--card)}
 .picking .npk{display:grid}.picking .nchk{display:none}
 .nrow.nsel,.nrow.nsel:hover{background:color-mix(in srgb,var(--indigo) 12%,transparent)}.nsel .npk{background:var(--indigo);border-color:var(--indigo)}
-#dCM{white-space:pre-line}#v-note .bar input[type=search]{flex:1 1 120px}#nPickBtn,#nCalBtn{flex:none}
-#nCal{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 8px 8px;margin-bottom:12px}
+#dCM{white-space:pre-line}#v-note .bar input[type=search]{flex:1 1 120px}#nPickBtn{flex:none}
+#cal{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 8px 8px;margin-bottom:12px}
 .calh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.calh b{flex:1;text-align:center;font-family:var(--serif);font-size:17px;letter-spacing:.06em}
 .calh .btn{min-height:38px;padding:0 12px}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
@@ -170,7 +171,25 @@ main.band{padding-top:12px;padding-bottom:120px}
 .cald .dots{display:flex;gap:2px;height:7px;align-items:center}.cald .dots i{width:6px;height:6px;border-radius:50%;background:var(--ct)}
 .cald .dots .st{width:auto;height:auto;background:none;font-style:normal;font-size:9px;line-height:1;color:light-dark(#b07d1a,#e3b75a)}
 .cald:not(:disabled):hover:not(.on){background:var(--soft)}
-.calday{font-family:var(--serif);font-size:15px;margin:4px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}#nPickBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -4px 16px rgba(46,42,36,.14)}
+.calday{font-family:var(--serif);font-size:15px;margin:4px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.cfil{margin-bottom:10px}.cald .dots .sq{border-radius:1px;background:var(--teal)}.cald .dots .sq.o{background:var(--rasp)}
+.calsum{display:flex;justify-content:center;align-items:baseline;gap:6px;font-size:13px;color:var(--mute);margin:-2px 0 6px}.calsum b{font-family:var(--serif);color:var(--ink);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+.callg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:12px;color:var(--mute);margin-top:6px}.callg i{display:inline-block;width:7px;height:7px;margin-right:4px;vertical-align:1px}.callg .sq{background:var(--rasp);border-radius:1px}.callg .sq.d{background:var(--teal)}.callg .ci{border-radius:50%;background:var(--mute)}
+.calsec{display:flex;justify-content:space-between;gap:10px;font-family:var(--serif);font-size:14px;font-weight:500;letter-spacing:.06em;color:var(--mute);margin:14px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.crow{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px dashed var(--line);cursor:pointer}.crow:hover{background:var(--card)}
+.crow .ci{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.crow b{font-family:var(--serif);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.crow .tag{flex:none}
+.addpick{display:grid;gap:10px;margin-bottom:8px}.addpick .btn{min-height:56px;font-size:17px}
+/* 記事內文 Markdown */
+.md p{margin:0 0 .7em}.md>:last-child,.md blockquote>:last-child{margin-bottom:0}
+.md .mdh{font-family:var(--serif);font-weight:700;letter-spacing:.05em;margin:.9em 0 .4em;line-height:1.5}.md>.mdh:first-child{margin-top:0}
+.mdh1{font-size:19px;border-bottom:1px solid var(--line);padding-bottom:3px}.mdh2{font-size:17px}.mdh3{font-size:15px;color:var(--mute)}
+.md ul,.md ol{margin:0 0 .7em;padding-left:1.5em}.md li{margin:.15em 0}.md li.mdsub{margin-left:1.3em}
+.md blockquote{margin:0 0 .7em;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--mute)}
+.md hr{border:0;border-top:1px dashed var(--line);margin:1em 0}
+.md code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:3px}
+.md a:not(.tel){color:var(--indigo);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.md del,.cli del{color:var(--mute)}
+.mdhelp{margin:-4px 0 12px;font-size:13px;color:var(--mute)}.mdhelp summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.mdhelp table{font-size:13px;margin-top:4px}.mdhelp td{padding:5px 8px;border-bottom:1px dashed var(--line)}.mdhelp code{font-family:ui-monospace,Menlo,monospace;color:var(--ink);white-space:pre}#nPickBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -4px 16px rgba(46,42,36,.14)}
 #nPickBar .r1{display:flex;align-items:center;gap:8px;margin-bottom:8px}#nPickBar .r1 b{flex:1;font-family:var(--serif);font-size:16px}
 #nPickBar .r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}#nPickBar .r2 .btn{padding:0 4px;font-size:14px}
 .ncatpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.ncatpick button{min-height:46px;border:0;border-radius:4px;font:inherit;font-size:16px;cursor:pointer;background:var(--cf);color:var(--ct)}.nrow.npinned{background:color-mix(in srgb,var(--soft) 55%,transparent)}
@@ -183,7 +202,7 @@ main.band{padding-top:12px;padding-bottom:120px}
 .nchk.on{background:var(--teal);border-color:var(--teal)}
 .ndone .nt{text-decoration:line-through;color:var(--mute)}
 .nvmeta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute);margin:-6px 0 14px}
-.nvbody{overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:0 0 16px}.nvtxt{white-space:pre-wrap}.tel{color:var(--indigo);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.nvbody{overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:0 0 16px}.nvbody>.md{margin:8px 0}.nvbody>.md:first-child{margin-top:0}.tel{color:var(--indigo);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .cli{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:8px 0;font:inherit;line-height:1.6;color:inherit;cursor:pointer;min-height:44px}
 .cli i{flex:none;width:22px;height:22px;margin-top:1px;border:1.5px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:14px;line-height:1;color:#fff}
 .cli.on i{background:var(--teal);border-color:var(--teal)}.cli.on span{text-decoration:line-through;color:var(--mute)}
@@ -227,11 +246,12 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  <div class="note" id="updBar" hidden role="status"><span>✨ 網頁有新版本</span><button type="button" class="btn pri" id="updGo">點這裡更新</button></div>
  <p class="note" id="status" hidden></p>
  <nav class="tabs" role="tablist">
-  <button role="tab" data-v="list" aria-selected="true">花費明細</button>
-  <button role="tab" data-v="people" aria-selected="false">依人結算</button>
+  <button role="tab" data-v="list" aria-selected="true">花費<span class="lg2">明細</span></button>
+  <button role="tab" data-v="people" aria-selected="false"><span class="lg2">依人</span>結算</button>
   <button role="tab" data-v="fund" aria-selected="false"><span class="lg">姑姑</span>預備金</button>
   <button role="tab" data-v="note" aria-selected="false" id="tabNote" hidden>記事</button>
-  <button role="tab" data-v="log" aria-selected="false">異動紀錄</button>
+  <button role="tab" data-v="cal" aria-selected="false">月曆</button>
+  <button role="tab" data-v="log" aria-selected="false"><span class="lg2">異動</span>紀錄</button>
  </nav>
 
  <section id="v-list">
@@ -269,11 +289,18 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 
  <section id="v-note" hidden>
   <p class="small">保單、就醫、檢查、身體狀況、待辦事項都可以記在這裡，也能附照片或 PDF。「置頂」的排在最上面；標了「重要」的，標題前面會有 ★。</p>
-  <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"><button type="button" class="btn" id="nCalBtn">📅 月曆</button><button type="button" class="btn" id="nPickBtn">選取</button></div>
+  <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"><button type="button" class="btn" id="nPickBtn">選取</button></div>
   <div class="chips nfil" id="nFil" role="group" aria-label="分類（可複選）"></div>
-  <div id="nCal" hidden></div><p class="calday" id="nCalDay" hidden></p>
   <div id="nList"></div>
   <p class="empty" id="nEmpty" hidden></p>
+ </section>
+
+ <section id="v-cal" hidden>
+  <div class="chips nfil cfil" id="cFil" role="radiogroup" aria-label="要看哪些"></div>
+  <div id="cal"></div>
+  <p class="calday" id="calDayH" hidden></p>
+  <div id="calList"></div>
+  <p class="empty" id="calEmpty" hidden></p>
  </section>
 
  <section id="v-log" hidden>
@@ -344,6 +371,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 
 <dialog id="dNCat"><div class="dlg"><h3 id="dNCatT" tabindex="-1" autofocus>改成哪個分類？</h3><div class="ncatpick" id="nCatPick"></div>
  <div class="acts"><button class="btn" data-close>取消</button></div></div></dialog>
+<dialog id="dAdd"><div class="dlg"><h3 id="dAddT" tabindex="-1" autofocus>新增什麼？</h3><p class="small" id="dAddD"></p>
+ <div class="addpick"><button type="button" class="btn" id="addE">💰 記一筆花費</button><button type="button" class="btn" id="addN">📝 寫一則記事</button></div>
+ <div class="acts"><button class="btn" data-close>取消</button></div></div></dialog>
 <dialog id="dC"><div class="dlg"><h3 id="dCT">確定嗎？</h3><p id="dCM" class="small"></p>
  <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="dCOk">確定</button></div></div></dialog>
 
@@ -370,6 +400,17 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  </div>
  <label class="f"><span>內容</span><textarea name="nbody" maxlength="5000" rows="6" placeholder="例如：醫師說下週再做一次檢查；保單理賠需要診斷證明"></textarea></label>
  <div class="acts" style="justify-content:flex-start;margin:-6px 0 12px"><button type="button" class="btn" id="nMk">☐ 變成清單</button><span class="small" style="align-self:center">每一行會變成一個可以打勾的項目</span></div>
+ <details class="mdhelp"><summary>✍️ 內容可以用 Markdown 排版（點開看寫法）</summary><table>
+  <tr><td><code>**重要的字**</code></td><td><b>粗體</b></td></tr>
+  <tr><td><code>*斜體*</code></td><td><i>斜體</i></td></tr>
+  <tr><td><code>~~不用了~~</code></td><td><del>刪除線</del></td></tr>
+  <tr><td><code># 大標題</code><br><code>## 小標題</code></td><td>標題（# 後面要空一格）</td></tr>
+  <tr><td><code>- 項目</code></td><td>• 項目符號清單</td></tr>
+  <tr><td><code>1. 項目</code></td><td>編號清單</td></tr>
+  <tr><td><code>&gt; 醫師說…</code></td><td>引用（灰色縮排）</td></tr>
+  <tr><td><code>---</code></td><td>分隔線</td></tr>
+  <tr><td><code>[掛號網頁](https://…)</code></td><td>可以點的連結；直接貼網址也會變連結</td></tr>
+ </table></details>
  <div class="f"><span>附件（照片、PDF 都可以，可多個；保單記得先遮住身分證字號）</span>
   <div class="phs" id="nPhs"></div>
   <div><label class="phadd"><input type="file" id="nPhIn" accept="image/*,application/pdf" multiple>＋ 加照片／檔案</label> <span class="small" id="nPhSt"></span></div>
@@ -584,7 +625,7 @@ function render(){
  const fill=(sel,opts,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');sel.value=opts.includes(v)?v:''};
  fill($('#fCat'),CATS,'全部類別');fill($('#fPayer'),[FUND,AUNT,...people()],'所有付款人');
  fill($('#fMonth'),[...new Set(entries.filter(e=>e.type!=='fund').map(e=>String(e.date).slice(0,7)))].filter(Boolean).sort().reverse(),'全部月份');
- renderList();renderPeople(c);renderFund(c);renderNotes();renderLog();
+ renderList();renderPeople(c);renderFund(c);renderNotes();renderCalView();renderLog();
  if($('#dV').open&&viewing){const f=entries.find(x=>x.id===viewing.id);if(f)fillV(f)}
  if($('#dNV').open&&viewingN){const n=notes.find(x=>x.id===viewingN.id);if(n)fillNV(n)}
 }
@@ -628,7 +669,7 @@ function renderLog(){
 
 // ---- tabs, toast, dialogs ----
 let curView='list';
-function show(v){curView=v;if(v!=='note'&&nPick)setPick(false);for(const b of $$('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['list','people','fund','note','log'])$('#v-'+s).hidden=s!==v;$('#add').textContent=v==='note'?'＋ 寫記事':'＋ 記一筆'}
+function show(v){curView=v;if(v!=='note'&&nPick)setPick(false);for(const b of $$('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['list','people','fund','note','cal','log'])$('#v-'+s).hidden=s!==v;$('#add').textContent=v==='note'?'＋ 寫記事':v==='cal'?'＋ 新增':'＋ 記一筆'}
 for(const b of $$('nav.tabs button'))b.onclick=()=>show(b.dataset.v);
 for(const id of['#q','#fCat','#fPayer','#fSt','#fMonth'])$(id).addEventListener('input',renderList);
 let undoFn=null,tt=0;
@@ -659,7 +700,7 @@ $('#repList').onclick=async ev=>{const b=ev.target.closest('[data-rm]');if(!b)re
 function openE(e){
  editing=e||null;const f=$('#fE');f.reset();
  $('#dETitle').textContent=e?'修改這筆花費':'記一筆花費';
- f.date.value=e?.date||today();f.amount.value=e?.amount??'';f.item.value=e?.item||'';f.method.value=e?.method||'';f.receipt.value=e?.receipt||'';f.note.value=e?.note||'';
+ f.date.value=e?.date||(curView==='cal'&&calDay)||today();f.amount.value=e?.amount??'';f.item.value=e?.item||'';f.method.value=e?.method||'';f.receipt.value=e?.receipt||'';f.note.value=e?.note||'';
  for(const r of f.querySelectorAll('[name=cat]'))r.checked=r.value===(e?.cat||'住院費');
  photoDraft=(e?.photos||[]).map(p=>({...p}));$('#phSt').textContent='';renderPh();
  payerOpts(e?.payer);$('#del').hidden=!e;openD($('#dE'));
@@ -681,7 +722,11 @@ $('#del').onclick=async()=>{const e=editing;if(!e)return;
  if(e._p&&e._p.state==='saving'){toast('這筆還在存檔中，請稍等一下');return}
  if(!onServer(e)){if(await confirmBox('放棄這筆？','這筆還沒存進雲端，放棄後就不會留下紀錄。')){$('#dE').close();pending=pending.filter(x=>x.key!==e.id);savePending();build();render();toast('已放棄')}return}
  if(await confirmBox('刪除這筆？',`${e.date} ${e.item} ${money(e.amount)}`)){$('#dE').close();pending=pending.filter(x=>x.key!==e.id);savePending();removeItem('exp',e.id,e.item)}};
-$('#add').onclick=()=>curView==='note'?openN():openE();
+$('#add').onclick=()=>{if(curView==='note')return openN();if(curView!=='cal')return openE();
+ if(!Array.isArray(D.note))return openE();
+ const d=calDay?new Date(calDay+'T00:00'):null;$('#dAddD').textContent=d?`日期會先填 ${d.getMonth()+1} 月 ${d.getDate()} 日，可以再改。`:'';openD($('#dAdd'))};
+$('#addE').onclick=()=>{$('#dAdd').close();openE()};
+$('#addN').onclick=()=>{$('#dAdd').close();openN()};
 
 // ---- photos ----
 const photoCache={};
@@ -792,7 +837,7 @@ $('#vEdit').onclick=()=>{const e=entries.find(x=>x.id===viewing?.id)||viewing;if
 $('#vRetry').onclick=()=>{const p=pending.find(x=>x.key===viewing?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
 
 // ---- 記事 ----
-const nSel=new Set(),nPicked=new Set();let nCal=store.get('aunt_ncal')==='1',calYM=today().slice(0,7),calDay=today(),nPick=false,nRows=[],editingN=null,noteDraft=[],viewingN=null;
+const nSel=new Set(),nPicked=new Set();let calYM=today().slice(0,7),calDay=today(),cMode=store.get('aunt_cmode')||'all',nPick=false,nRows=[],editingN=null,noteDraft=[],viewingN=null;
 const nSt=n=>n._p&&n._p.state==='saving'?{k:'sync',t:'存檔中…'}:n._p&&n._p.state==='failed'?{k:'fail',t:'未存成功・點此重試'}:null;
 $('#nCats').innerHTML=NCATS.map(c=>`<label class="kc ${KC[c]}"><input type="radio" name="ncat" value="${c}"><span>${c}</span></label>`).join('');
 function renderNotes(){
@@ -806,31 +851,50 @@ function renderNotes(){
  // 分類之間是「或」，再加「★ 重要」就是「只看其中重要的」
  const rows=notes.filter(n=>(!cs.length||cs.includes(n.cat))&&(!onlyImp||n.imp)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}${n.cat==='身體狀況'?' 病情':''}`.toLowerCase().includes(q)))
   .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done):0)||String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
- // 月曆模式：月曆上的小圓點跟著篩選結果；下方只列出點選的那一天（依時間由早到晚）
- $('#nCal').hidden=!nCal;$('#nCalBtn').textContent=nCal?'☰ 列表':'📅 月曆';
- let shown=rows;
- if(nCal){renderCal(rows);shown=calDay?rows.filter(n=>n.date===calDay).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||''))):[]}
- $('#nCalDay').hidden=!(nCal&&calDay);if(nCal&&calDay){const d=new Date(calDay+'T00:00');$('#nCalDay').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）・${shown.length} 則`}
- $('#nList').innerHTML=shown.map(n=>{const todo=n.cat==='待辦',st=nSt(n);
-  const sel=nPick&&nPicked.has(n.id);return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${sel?' nsel':''}" data-nid="${esc(n.id)}" tabindex="0"${nPick?` role="checkbox" aria-checked="${sel}"`:''}><span class="npk" aria-hidden="true">${sel?'✓':''}</span>${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(n.body)}</div>`:''}</div></div>`}).join('');
+ const shown=rows;
+ $('#nList').innerHTML=shown.map(noteRow).join('');
  $('#nEmpty').hidden=!!shown.length;
  nRows=shown.map(n=>n.id);if(nPick){for(const id of[...nPicked])if(!nRows.includes(id))nPicked.delete(id);syncPick()}
- $('#nEmpty').textContent=nCal?(calDay?'這天沒有記事。':'點月曆上的日期，看那天的記事。'):notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
+ $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
 }
-function renderCal(rows){
+function noteRow(n){const todo=n.cat==='待辦',st=nSt(n),sel=nPick&&nPicked.has(n.id);
+ return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${sel?' nsel':''}" data-nid="${esc(n.id)}" tabindex="0"${nPick?` role="checkbox" aria-checked="${sel}"`:''}><span class="npk" aria-hidden="true">${sel?'✓':''}</span>${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(mdPlain(n.body))}</div>`:''}</div></div>`}
+// ---- 月曆分頁：花費＋記事一起看，可以切換只看其中一種 ----
+const isOpenE=e=>['open','part','fail'].includes(status(e).k);
+function renderCalView(){
+ const hasN=Array.isArray(D.note);if(!hasN)cMode='all';
+ const wantE=cMode!=='n',wantN=hasN&&cMode!=='e';
+ $('#cFil').innerHTML=hasN?[['all','全部'],['e','💰 只看花費'],['n','📝 只看記事']].map(([v,t])=>`<label><input type="radio" name="cm" value="${v}"${cMode===v?' checked':''}><span>${t}</span></label>`).join(''):'';
+ const ex=wantE?entries.filter(e=>e.type!=='fund'):[],ns=wantN?notes:[];
  const [Y,M]=calYM.split('-').map(Number),first=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate(),td=today();
- const by={};for(const n of rows)if(String(n.date).startsWith(calYM))(by[n.date]??=[]).push(n);
- let h=`<div class="calh"><button type="button" class="btn" data-cm="-1" aria-label="上個月">‹</button><b>${Y} 年 ${M} 月</b><button type="button" class="btn" data-cm="1" aria-label="下個月">›</button><button type="button" class="btn" data-cm="0">今天</button></div><div class="calg">`;
- h+=[...'日一二三四五六'].map((w,i)=>`<div class="calw${i===0||i===6?' we':''}">${w}</div>`).join('');
+ const bE={},bN={};for(const e of ex)if(String(e.date).startsWith(calYM))(bE[e.date]??=[]).push(e);for(const n of ns)if(String(n.date).startsWith(calYM))(bN[n.date]??=[]).push(n);
+ const mE=Object.values(bE).flat();
+ let h=`<div class="calh"><button type="button" class="btn" data-cm="-1" aria-label="上個月">‹</button><b>${Y} 年 ${M} 月</b><button type="button" class="btn" data-cm="1" aria-label="下個月">›</button><button type="button" class="btn" data-cm="0">今天</button></div>`;
+ if(wantE)h+=`<p class="calsum">這個月花費 <b>${money(mE.reduce((s,e)=>s+e.amount,0))}</b>（${mE.length} 筆）</p>`;
+ h+='<div class="calg">'+[...'日一二三四五六'].map((w,i)=>`<div class="calw${i===0||i===6?' we':''}">${w}</div>`).join('');
  for(let i=0;i<first;i++)h+='<button type="button" class="cald" disabled tabindex="-1"></button>';
- for(let d=1;d<=days;d++){const ds=`${calYM}-${pad(d)}`,L=by[ds]||[],cats=NCATS.filter(c=>L.some(n=>n.cat===c));
-  h+=`<button type="button" class="cald${ds===td?' today':''}${ds===calDay?' on':''}" data-day="${ds}" aria-pressed="${ds===calDay}" aria-label="${M} 月 ${d} 日${L.length?`，${L.length} 則`:''}"><span class="dn">${d}</span><span class="dots">${cats.slice(0,4).map(c=>`<i class="${KC[c]}"></i>`).join('')}${L.some(n=>n.imp)?'<i class="st">★</i>':''}</span></button>`}
- $('#nCal').innerHTML=h+'</div>';
+ for(let d=1;d<=days;d++){const ds=`${calYM}-${pad(d)}`,E=bE[ds]||[],N=bN[ds]||[],cats=NCATS.filter(c=>N.some(n=>n.cat===c)),open=E.some(isOpenE);
+  h+=`<button type="button" class="cald${ds===td?' today':''}${ds===calDay?' on':''}" data-day="${ds}" aria-pressed="${ds===calDay}" aria-label="${M} 月 ${d} 日${E.length?`，花費 ${E.length} 筆${open?'（有未結清）':''}`:''}${N.length?`，記事 ${N.length} 則`:''}"><span class="dn">${d}</span><span class="dots">${E.length?`<i class="sq${open?' o':''}"></i>`:''}${cats.slice(0,E.length?3:4).map(c=>`<i class="${KC[c]}"></i>`).join('')}${N.some(n=>n.imp)?'<i class="st">★</i>':''}</span></button>`}
+ h+='</div><div class="callg">'+(wantE?'<span><i class="sq"></i>有未結清的花費</span><span><i class="sq d"></i>花費都結清了</span>':'')+(wantN?'<span><i class="ci"></i>記事（顏色＝分類）</span>':'')+'</div>';
+ $('#cal').innerHTML=h;
+ const dE=calDay?ex.filter(e=>e.date===calDay).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))):[];
+ const dN=calDay?ns.filter(n=>n.date===calDay).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||''))):[];
+ $('#calDayH').hidden=!calDay;if(calDay){const d=new Date(calDay+'T00:00');$('#calDayH').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）`}
+ let L='';
+ if(dE.length)L+=`<h3 class="calsec"><span>💰 花費・${dE.length} 筆</span><span>合計 ${money(dE.reduce((s,e)=>s+e.amount,0))}</span></h3>`+dE.map(e=>{const st=status(e);return`<div class="crow" data-id="${esc(e.id)}" tabindex="0"><span class="ci">${esc(e.item)}</span><b>${money(e.amount)}</b><span class="tag t-${st.k}">${esc(st.t)}</span></div>`}).join('');
+ if(dN.length)L+=`<h3 class="calsec"><span>📝 記事・${dN.length} 則</span></h3>`+dN.map(noteRow).join('');
+ $('#calList').innerHTML=L;
+ const what=cMode==='e'?'花費':cMode==='n'?'記事':'花費或記事';
+ $('#calEmpty').hidden=!!L;$('#calEmpty').textContent=calDay?`這天沒有${what}。`:`點月曆上的日期，看那天的${what}。`;
 }
-$('#nCal').addEventListener('click',ev=>{const m=ev.target.closest('[data-cm]'),d=ev.target.closest('[data-day]');
- if(m){const k=+m.dataset.cm;if(!k){calYM=today().slice(0,7);calDay=today()}else{const[Y,M]=calYM.split('-').map(Number),x=new Date(Y,M-1+k,1);calYM=x.getFullYear()+'-'+pad(x.getMonth()+1);calDay=''}renderNotes();return}
- if(d){calDay=d.dataset.day===calDay?'':d.dataset.day;renderNotes()}});
-$('#nCalBtn').onclick=()=>{nCal=!nCal;store.set('aunt_ncal',nCal?'1':'');if(nCal){calYM=today().slice(0,7);calDay=today()}renderNotes()};
+$('#cal').addEventListener('click',ev=>{const m=ev.target.closest('[data-cm]'),d=ev.target.closest('[data-day]');
+ if(m){const k=+m.dataset.cm;if(!k){calYM=today().slice(0,7);calDay=today()}else{const[Y,M]=calYM.split('-').map(Number),x=new Date(Y,M-1+k,1);calYM=x.getFullYear()+'-'+pad(x.getMonth()+1);calDay=''}renderCalView();return}
+ if(d){calDay=d.dataset.day===calDay?'':d.dataset.day;renderCalView()}});
+$('#cFil').addEventListener('change',ev=>{cMode=ev.target.value;store.set('aunt_cmode',cMode);renderCalView()});
+$('#calList').addEventListener('click',ev=>{const c=ev.target.closest('[data-chk]');if(c){toggleDone(c.dataset.chk);return}
+ const r=ev.target.closest('[data-nid]');if(r){const n=notes.find(x=>x.id===r.dataset.nid);if(n)openNV(n);return}
+ const e=ev.target.closest('[data-id]');if(e)openId(e.dataset.id)});
+$('#calList').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('[data-nid],[data-id]'))ev.target.click()});
 // 點「全部」清除；點其他標籤是加入或取消（可以同時選好幾個）
 $('#nFil').addEventListener('change',ev=>{const v=ev.target.value;if(!v)nSel.clear();else if(nSel.has(v))nSel.delete(v);else nSel.add(v);renderNotes()});
 $('#nq').addEventListener('input',renderNotes);
@@ -840,7 +904,7 @@ function openN(n){
  editingN=n||null;const f=$('#fN');f.reset();
  $('#dNTitle').textContent=n?'修改記事':'寫一則記事';
  const one=[...nSel].filter(v=>v!=='★'),cat=n?.cat||(one.length===1?one[0]:'其他');for(const r of f.querySelectorAll('[name=ncat]'))r.checked=r.value===cat;
- const now=new Date();f.date.value=n?.date||(nCal&&calDay)||today();f.ntime.value=n?n.time||'':pad(now.getHours())+':'+pad(now.getMinutes());f.imp.checked=!!n?.imp;$('#nTimeW').hidden=$('#nImpW').hidden=!V2();
+ const now=new Date();f.date.value=n?.date||(curView==='cal'&&calDay)||today();f.ntime.value=n?n.time||'':pad(now.getHours())+':'+pad(now.getMinutes());f.imp.checked=!!n?.imp;$('#nTimeW').hidden=$('#nImpW').hidden=!V2();
  f.ntitle.value=n?.title||'';f.nbody.value=n?.body||'';f.owner.value=n?.owner||'';f.done.checked=!!n?.done;f.pin.checked=!!n?.pin;
  noteDraft=(n?.files||[]).map(p=>({...p}));renderNPh();syncTodo();syncMk();$('#delN').hidden=!n;openD($('#dN'));
 }
@@ -883,10 +947,38 @@ function telHtml(t){let out='',last=0;t=String(t);TEL.lastIndex=0;let m;
   const st=m.index+m[1].length,en=m.index+m[0].length;
   out+=esc(t.slice(last,st))+`<a class="tel" href="tel:${num}${m[3]?','+m[3]:''}">${esc(t.slice(st,en))}</a>`;last=en}
  return out+esc(t.slice(last))}
+// ---- Markdown：**粗體**、*斜體*、~~刪除線~~、# 標題、- 清單、1. 編號、> 引用、--- 分隔線、[文字](網址)、`程式碼` ----
+// 先把所有文字轉義（esc）才加標籤，所以內容裡的 <script> 之類永遠只會被當成文字；連結只接受 http(s)
+function mdInline(s,plain){
+ const keep=[],K=h=>'\u0001'+(keep.push(h)-1)+'\u0002',A=(u,t)=>plain?esc(t):`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+ s=String(s).replace(/`([^`]+)`/g,(_,c)=>K(`<code>${esc(c)}</code>`))
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,t,u)=>K(A(u,t)))
+  .replace(/https?:\/\/[^\s<>"]+/g,u=>{let t='';while(/[.,;:!?。，、；：！？)）」』】]$/.test(u)){t=u.slice(-1)+t;u=u.slice(0,-1)}return K(A(u,u))+t});
+ s=plain?esc(s):telHtml(s);
+ s=s.replace(/\*\*(?=\S)([^]*?\S)\*\*/g,'<strong>$1</strong>').replace(/~~(?=\S)([^]*?\S)~~/g,'<del>$1</del>')
+  .replace(/(^|[^*])\*(?=[^\s*])([^*]*?[^\s*])\*(?!\*)/g,'$1<em>$2</em>');
+ return s.replace(/\u0001(\d+)\u0002/g,(_,i)=>keep[+i]);
+}
+function mdHtml(src){
+ const L=String(src).split('\n'),para=[];let out='',i=0,m;
+ const fp=()=>{if(para.length){out+=`<p>${para.map(x=>mdInline(x)).join('<br>')}</p>`;para.length=0}};
+ const list=(re,tag,st)=>{fp();let h='';while(i<L.length&&(m=L[i].match(re))){h+=`<li${m[1].length>=2?' class="mdsub"':''}>${mdInline(m[2])}</li>`;i++}out+=`<${tag}${st&&st!==1?` start="${st}"`:''}>${h}</${tag}>`};
+ while(i<L.length){const l=L[i];
+  if(!l.trim()){fp();i++;continue}
+  if((m=l.match(/^\s*(#{1,6})\s+(.+?)\s*$/))){fp();const k=Math.min(m[1].length,3);out+=`<div class="mdh mdh${k}" role="heading" aria-level="${k+3}">${mdInline(m[2].replace(/\s+#+$/,''))}</div>`;i++;continue}
+  if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){fp();out+='<hr>';i++;continue}
+  if(/^\s*>/.test(l)){fp();const q=[];while(i<L.length&&/^\s*>/.test(L[i]))q.push(L[i++].replace(/^\s*>\s?/,''));out+=`<blockquote>${mdHtml(q.join('\n'))}</blockquote>`;continue}
+  if(/^\s*[-*+•]\s+/.test(l)){list(/^(\s*)[-*+•]\s+(.*)$/,'ul');continue}
+  if((m=l.match(/^\s*(\d+)(?:[.)]\s+|、\s*)/))){list(/^(\s*)\d+(?:[.)]\s+|、\s*)(.*)$/,'ol',+m[1]);continue}
+  para.push(l);i++}
+ fp();return out;
+}
+// 列表預覽用：拿掉 Markdown 符號，只留文字
+const mdPlain=s=>String(s).replace(/^\s*(?:#{1,6}|>|[-*+•])\s+/gm,'').replace(/^\s*([-*_])(\s*\1){2,}\s*$/gm,'').replace(/\[([^\]]+)\]\(https?:[^)]+\)/g,'$1').replace(/\*\*|~~|`/g,'').replace(/\*(?=\S)([^*\n]*?\S)\*/g,'$1');
 function bodyHtml(body){
- let out='',txt=[];const flush=()=>{if(txt.length){out+=`<div class="nvtxt">${telHtml(txt.join('\n'))}</div>`;txt=[]}};
+ let out='',txt=[];const flush=()=>{if(txt.length){out+=`<div class="md">${mdHtml(txt.join('\n'))}</div>`;txt=[]}};
  String(body).split('\n').forEach((l,i)=>{const m=l.match(CK);if(!m){txt.push(l);return}flush();const on=m[2]==='☑';
-  out+=`<button type="button" class="cli${on?' on':''}" data-li="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><span>${esc(m[3])||'（空白項目）'}</span></button>`});
+  out+=`<button type="button" class="cli${on?' on':''}" data-li="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><span>${mdInline(m[3],true)||'（空白項目）'}</span></button>`});
  flush();return out;
 }
 const noteBase=n=>({id:n.id,date:n.date,time:n.time||'',imp:!!n.imp,cat:n.cat,title:n.title,body:n.body||'',owner:n.owner||'',done:!!n.done,pin:!!n.pin,files:(n.files||[]).map(({id,type,name})=>({id,type,name}))});
