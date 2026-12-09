@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261210064307">
+<meta name="build" content="20261210064612">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -835,7 +835,7 @@ function fillV(e){
  $('#vRep').innerHTML=isAdv(e)?`<p class="vsec">還款紀錄</p>${reps.length?reps.map(r=>`<div class="rep"><span>${esc(r.date)}・${esc(r.src)} 還 <b>${money(r.amt)}</b>${r.note?`<span class="small">（${esc(r.note)}）</span>`:''}</span></div>`).join(''):'<p class="small">還沒有還款。</p>'}`:'';
  // 代墊、已存進雲端、還沒還清 → 查看頁直接有「登記還款」，不用先按編輯
  const left=owed(e),canRep=isAdv(e)&&onServer(e)&&left>0;
- $('#vRepAdd').hidden=!canRep;if(canRep)$('#vRepAdd').textContent=`💰 登記還款（還差 ${money(left)}）`;
+ $('#vRepAdd').hidden=!canRep;
  if(isAdv(e)&&left>0&&!onServer(e))$('#vRep').insertAdjacentHTML('beforeend','<p class="small">存檔完成後就能登記還款。</p>');
  $('#vRetry').hidden=st!=='failed';
 }
