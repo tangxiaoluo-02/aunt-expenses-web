@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261209194234">
+<meta name="build" content="20261210064307">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -84,6 +84,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--card)}
 #dV .acts,#dNV .acts{position:sticky;bottom:-20px;background:var(--bg);margin:0 -22px -20px;padding:12px 22px 16px;border-top:1px solid var(--line)}
 .vsec{font-family:var(--serif);font-size:14px;letter-spacing:.1em;margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .small{font-size:13px;color:var(--mute)}
+.btn.repgo{margin-left:auto;border:1.5px solid var(--teal);color:var(--teal);font-weight:700;background:color-mix(in srgb,var(--teal) 8%,var(--card))}
 #updBar{display:flex;align-items:center;gap:10px;border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--card))}#updBar span{flex:1}#updBar[hidden]{display:none}
 .note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:0 0 16px;font-size:15px}
 section>p.small{border-left:3px solid var(--line);padding-left:12px;margin:0 0 16px;line-height:1.7}
@@ -384,7 +385,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 
 <dialog id="dV"><div class="dlg">
  <h3 id="vT" tabindex="-1" autofocus></h3>
- <div class="vamt"><b id="vAmt"></b><span id="vSt"></span></div>
+ <div class="vamt"><b id="vAmt"></b><span id="vSt"></span><button type="button" class="btn repgo" id="vRepAdd" hidden>💰 登記還款</button></div>
  <p class="note" id="vSync" hidden></p>
  <dl class="vinfo" id="vInfo"></dl>
  <p class="vsec">憑證</p>
@@ -794,16 +795,16 @@ $('#pPrev').onclick=()=>{pv.i--;showPv()};$('#pNext').onclick=()=>{pv.i++;showPv
 let repMode=null;
 function openR(mode){
  repMode=mode;const f=$('#fR');f.reset();f.date.value=today();f.amt.removeAttribute('max');
- if(mode.kind==='one'){const e=entries.find(x=>x.id===editing.id);const left=owed(e);$('#dRTitle').textContent='登記這筆的還款';$('#dRHint').textContent=`這筆還差 ${money(left)}`;f.amt.value=left||''}
+ if(mode.kind==='one'){const e=entries.find(x=>x.id===mode.id);const left=owed(e);$('#dRTitle').textContent='登記這筆的還款';$('#dRHint').textContent=`這筆還差 ${money(left)}`;f.amt.value=left||''}
  else{const o=calc().ppl[mode.name];const left=o?o.adv-o.back:0;$('#dRTitle').textContent=`結清給 ${mode.name}`;$('#dRHint').textContent=`${mode.name} 目前還沒拿回 ${money(left)}。輸入這次還的金額（可以只還一部分），會從最早的代墊依序抵掉。`;f.amt.value=left||''}
  openD($('#dR'));
 }
-$('#repAdd').onclick=()=>openR({kind:'one'});
+$('#repAdd').onclick=()=>openR({kind:'one',id:editing.id});
 $('#fR').onsubmit=async ev=>{
  ev.preventDefault();const f=ev.target;const base={amt:Math.round(+f.amt.value),src:f.src.value,date:f.date.value,note:f.note.value.trim()};
  if(!(base.amt>0))return;
  let list=[];
- if(repMode.kind==='one'){const e=entries.find(x=>x.id===editing.id);list=[{...base,id:newCid(),expenseId:e.id,payer:e.payer,item:e.item}]}
+ if(repMode.kind==='one'){const e=entries.find(x=>x.id===repMode.id);if(!e){$('#dR').close();toast('找不到這筆花費，可能已被刪除');return}list=[{...base,id:newCid(),expenseId:e.id,payer:e.payer,item:e.item}]}
  else{const todo=entries.filter(e=>isAdv(e)&&e.payer===repMode.name&&owed(e)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.createdAt).localeCompare(String(b.createdAt)));
   let left=base.amt;for(const e of todo){if(left<=0)break;const x=Math.min(left,owed(e));left-=x;list.push({...base,id:newCid(),amt:x,expenseId:e.id,payer:e.payer,item:e.item})}
   if(left>0)toast(`比還差的多了 ${money(left)}，多的部分沒有登記`)}
@@ -831,10 +832,15 @@ function fillV(e){
  $('#vInfo').innerHTML=rows.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
  fillFiles($('#vPh'),e.photos||[],'這筆沒有附憑證。');
  const reps=e.repays||[];
- $('#vRep').innerHTML=isAdv(e)?`<p class="vsec">還款紀錄</p>${reps.length?reps.map(r=>`<div class="rep"><span>${esc(r.date)}・${esc(r.src)} 還 <b>${money(r.amt)}</b>${r.note?`<span class="small">（${esc(r.note)}）</span>`:''}</span></div>`).join(''):'<p class="small">還沒有還款。要登記請按「編輯」。</p>'}`:'';
+ $('#vRep').innerHTML=isAdv(e)?`<p class="vsec">還款紀錄</p>${reps.length?reps.map(r=>`<div class="rep"><span>${esc(r.date)}・${esc(r.src)} 還 <b>${money(r.amt)}</b>${r.note?`<span class="small">（${esc(r.note)}）</span>`:''}</span></div>`).join(''):'<p class="small">還沒有還款。</p>'}`:'';
+ // 代墊、已存進雲端、還沒還清 → 查看頁直接有「登記還款」，不用先按編輯
+ const left=owed(e),canRep=isAdv(e)&&onServer(e)&&left>0;
+ $('#vRepAdd').hidden=!canRep;if(canRep)$('#vRepAdd').textContent=`💰 登記還款（還差 ${money(left)}）`;
+ if(isAdv(e)&&left>0&&!onServer(e))$('#vRep').insertAdjacentHTML('beforeend','<p class="small">存檔完成後就能登記還款。</p>');
  $('#vRetry').hidden=st!=='failed';
 }
 function openV(e){fillV(e);openD($('#dV'))}
+$('#vRepAdd').onclick=()=>{if(viewing)openR({kind:'one',id:viewing.id})};
 function fillFiles(box,list,empty){
  box.innerHTML=list.length?list.map((p,i)=>`<button type="button" data-vi="${i}" aria-label="放大第 ${i+1} 個">${p.type==='application/pdf'?`<p>📄 ${esc(p.name||'PDF 檔')}・點這裡開啟</p>`:`<img data-vi="${i}" alt="附件 ${i+1}"><p class="small" data-ld>讀取中…</p>`}</button>`).join(''):`<p class="small">${esc(empty)}</p>`;
  for(const img of box.querySelectorAll('img[data-vi]')){const p=list[+img.dataset.vi];photoSrc(p).then(s=>{img.src=s;img.nextElementSibling?.remove()}).catch(()=>{if(img.nextElementSibling)img.nextElementSibling.textContent='讀不到這張照片'})}
