@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261211004530">
+<meta name="build" content="20261211005536">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -77,7 +77,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--card)}
 #tb td.adv{color:var(--indigo)}
 .t-sync{background:none;color:var(--mute);border:1px dashed var(--mute)}
 .t-fail{background:var(--rasp);color:#fff;border:1px solid var(--rasp)}
-.ph.upl::after{content:"上傳中";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;text-align:center;padding:2px 0;pointer-events:none}
+.ph.upl::after{content:"上傳中 " attr(data-pct);position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;text-align:center;padding:2px 0;pointer-events:none}
 .vamt{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:-4px 0 14px}.vamt b{font-family:var(--serif);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
 .vinfo{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:7px 10px;margin:0 0 16px;font-size:15px}.vinfo dt{color:var(--mute);font-size:13px;padding-top:2px}.vinfo dd{margin:0;overflow-wrap:anywhere}
 .vph{display:grid;gap:10px;margin:0 0 14px}.vph button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--soft);cursor:zoom-in;overflow:hidden;min-height:80px;color:var(--mute);font:inherit}.vph img{display:block;width:100%;max-height:60vh;object-fit:contain}
@@ -462,7 +462,8 @@ let D={exp:[],rep:[],fund:[],log:[]},entries=[],notes=[];
 const NCATS=['保單','就醫','檢查','身體狀況','待辦','其他'];
 const KC={'保單':'k-pol','就醫':'k-med','檢查':'k-exam','身體狀況':'k-body','待辦':'k-todo','其他':'k-oth','★':'k-imp'};
 const catTag=c=>`<span class="tag kc ${KC[c]||'k-oth'}">${esc(c)}</span>`;
-const V2=()=>(D.ver||0)>=2;   // 後端已更新：記事支援「時間」和「重要」
+const V2=()=>(D.ver||0)>=2;
+const V3=()=>(D.ver||0)>=3;   // 後端已更新：大檔案分段上傳（最大 50MB）   // 後端已更新：記事支援「時間」和「重要」
 
 // ---- server calls ----
 // 每個請求保證一定有結果：伺服器沒回應時，逾時視為失敗（不會永遠卡住）
@@ -743,9 +744,13 @@ $('#addN').onclick=()=>{$('#dAdd').close();openN()};
 
 // ---- photos ----
 const photoCache={};
-async function photoSrc(p){if(p.local)return p.local;if(photoCache[p.id])return photoCache[p.id];const r=await api('getPhoto',pass,p.id);return photoCache[p.id]=`data:${r.type};base64,${r.b64}`}
+async function photoSrc(p){if(p.local)return p.local;if(photoCache[p.id])return photoCache[p.id];const r=await api('getPhoto',pass,p.id);
+ if(!r.big)return photoCache[p.id]=`data:${r.type};base64,${r.b64}`;
+ // 大檔案：一段一段拿回來再拼起來
+ const parts=[];for(let pos=0;pos<r.size;){const q=await api('getPhotoPart',pass,p.id,pos,CHUNK);const bin=atob(q.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);if(!u.length)throw new Error('讀取失敗');parts.push(u);pos+=u.length}
+ return photoCache[p.id]=URL.createObjectURL(new Blob(parts,{type:r.type}))}
 function renderDraft(draft,box,st){
- box.innerHTML=draft.map((p,i)=>`<div class="ph${p.up?' upl':''}"><button type="button" class="ph" style="border:0;width:100%;height:100%" data-pv="${i}" aria-label="放大第 ${i+1} 個">${p.type==='application/pdf'?`<span class="pdf">PDF</span>`:`<img data-i="${i}" alt="附件 ${i+1}">`}</button><button type="button" class="phx" data-px="${i}" aria-label="移除這個">×</button></div>`).join('');
+ box.innerHTML=draft.map((p,i)=>`<div class="ph${p.up?' upl':''}"${p.up&&p.pct!=null?` data-pct="${p.pct}%"`:''}><button type="button" class="ph" style="border:0;width:100%;height:100%" data-pv="${i}" aria-label="放大第 ${i+1} 個">${p.type==='application/pdf'?`<span class="pdf">PDF</span>`:`<img data-i="${i}" alt="附件 ${i+1}">`}</button><button type="button" class="phx" data-px="${i}" aria-label="移除這個">×</button></div>`).join('');
  for(const img of box.querySelectorAll('img[data-i]')){const p=draft[+img.dataset.i];photoSrc(p).then(s=>img.src=s).catch(()=>{img.alt='讀不到'})}
  const n=draft.filter(x=>x.up).length;st.textContent=n?`${n} 個上傳中…（可以直接按「儲存」）`:'';
 }
@@ -763,13 +768,29 @@ const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res
 const EXT_TYPE={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',heif:'image/heic'};
 function fileType(b,f){const t=b.type||f.type;if(t&&t!=='application/octet-stream'&&t!=='application/x-pdf')return t==='image/heif'?'image/heic':t;
  return EXT_TYPE[(f.name.split('.').pop()||'').toLowerCase()]||(t==='application/x-pdf'?'application/pdf':t)}
+const CHUNK=4*1024*1024,BIG_MAX=50*1024*1024;   // 每段 4MB（必須是 256KB 的倍數）
+// 小檔案一次送；大檔案分段送，斷線會問伺服器收到哪裡再接著送
+async function uploadFile(b,name,type,folder,onPct){
+ if(!V3()||b.size<=CHUNK)return api('uploadPhoto',pass,who,{name,type,b64:await toB64(b),folder});
+ const{sid}=await api('uploadStart',pass,who,{name,type,size:b.size,folder});
+ let pos=0,fails=0;onPct(0);
+ for(let n=0;n<Math.ceil(b.size/CHUNK)*3+10;n++){   // 次數有上限，保證一定會結束
+  let r;
+  try{r=await api('uploadChunk',pass,{sid,start:pos,b64:pos<b.size?await toB64(b.slice(pos,pos+CHUNK)):''});fails=0}
+  catch(e){const m=errMsg(e);if(/通關密語|中斷太久|太大|不支援|參數/.test(m)||++fails>3)throw e;
+   await new Promise(ok=>setTimeout(ok,2000*fails));
+   try{r=await api('uploadChunk',pass,{sid,start:0,b64:''})}catch{continue}}
+  if(r.done)return{id:r.id,type:r.type};
+  pos=r.next;onPct(Math.min(99,Math.round(pos/b.size*100)));
+ }
+ throw new Error('上傳沒有完成，請再試一次')}
 async function addFiles(files,getDraft,rerender,folder){
  for(const f of files){
   const b=await shrink(f);
-  if(b.size>12*1024*1024){toast('「'+f.name+'」檔案太大（上限約 12MB）');continue}
+  if(b.size>(V3()?BIG_MAX:12*1024*1024)){toast('「'+f.name+'」檔案太大（上限約 '+(V3()?'50':'12')+'MB）');continue}
   const name=f.name,type=fileType(b,f),item={type,name,local:URL.createObjectURL(b)};
   item.up=(async()=>{
-   try{const r=await api('uploadPhoto',pass,who,{name,type,b64:await toB64(b),folder});
+   try{const r=await uploadFile(b,name,type,folder,pct=>{item.pct=pct;if(getDraft().includes(item))rerender()});
     const d=getDraft(),i=d.indexOf(item);if(i>=0){d[i]={id:r.id,type:r.type,name,local:item.local};rerender()}
     return{id:r.id,type:r.type,name}}
    catch(e){const d=getDraft(),i=d.indexOf(item);if(i>=0){d.splice(i,1);rerender()}
@@ -785,7 +806,7 @@ $('#phs').onclick=ev=>{const x=ev.target.closest('[data-px]'),v=ev.target.closes
  else if(v){pv.list=photoDraft;pv.i=+v.dataset.pv;showPv();openD($('#dP'))}};
 const pdfUrls={};
 // data:...;base64 轉成可以另開一頁的檔案網址
-function pdfUrl(p,s){if(p.local)return p.local;if(pdfUrls[p.id])return pdfUrls[p.id];
+function pdfUrl(p,s){if(p.local)return p.local;if(s.startsWith('blob:'))return s;if(pdfUrls[p.id])return pdfUrls[p.id];
  const i=s.indexOf(','),bin=atob(s.slice(i+1)),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
  return pdfUrls[p.id]=URL.createObjectURL(new Blob([u],{type:'application/pdf'}))}
 async function showPv(){const L=pv.list,p=L[pv.i];if(!p)return;
