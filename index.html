@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261211003812">
+<meta name="build" content="20261211004530">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -105,7 +105,7 @@ dialog::backdrop{background:rgba(40,32,24,.45)}
 .acts .grow{margin-right:auto}
 .rep{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
 .rep button{min-height:36px;padding:0 10px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;display:none;gap:12px;align-items:center;z-index:9;max-width:92vw;letter-spacing:.03em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;display:none;gap:12px;align-items:center;z-index:9;width:max-content;max-width:min(92vw,480px);box-sizing:border-box;letter-spacing:.03em}
 .toast button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;min-height:36px}
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 24px;margin-bottom:16px;border-top:1px solid var(--line)}
 .sum div{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -683,7 +683,10 @@ function show(v){curView=v;if(v!=='note'&&nPick)setPick(false);for(const b of $$
 for(const b of $$('nav.tabs button'))b.onclick=()=>show(b.dataset.v);
 for(const id of['#q','#fCat','#fPayer','#fSt','#fMonth'])$(id).addEventListener('input',renderList);
 let undoFn=null,tt=0;
-function toast(t,undo){$('#toastT').textContent=t;undoFn=undo||null;$('#toastU').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none';undoFn=null},undo?8000:3500)}
+function toast(t,undo){const ds=document.querySelectorAll('dialog[open]'),host=ds.length?ds[ds.length-1]:document.body;if($('#toast').parentNode!==host)host.appendChild($('#toast'));// 有彈窗時放進最上層的彈窗裡，不然會被彈窗蓋住看不到
+ $('#toastT').textContent=t;undoFn=undo||null;$('#toastU').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none';undoFn=null},undo?8000:3500)}
+// 彈窗關掉時，提示訊息要搬出來，不然會跟著彈窗一起消失
+for(const d of $$('dialog'))d.addEventListener('close',()=>{const t=$('#toast');if(d.contains(t)){const ds=document.querySelectorAll('dialog[open]');(ds.length?ds[ds.length-1]:document.body).appendChild(t)}});
 $('#toastU').onclick=async()=>{const f=undoFn;$('#toast').style.display='none';undoFn=null;if(f)await f()};
 function openD(d){try{d.showModal()}catch{d.setAttribute('open','')}}
 for(const b of $$('[data-close]'))b.onclick=()=>b.closest('dialog').close();
@@ -756,17 +759,21 @@ async function shrink(f){
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
 // 選好檔案就先顯示在畫面上，上傳在背景進行；不用等上傳完才能按儲存
 // getDraft 用函式取得「目前」的清單（每次打開視窗清單會換新）
+// 有些手機（尤其從「檔案」或 LINE 選的）不會告訴網頁檔案格式，就看副檔名判斷
+const EXT_TYPE={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',heif:'image/heic'};
+function fileType(b,f){const t=b.type||f.type;if(t&&t!=='application/octet-stream'&&t!=='application/x-pdf')return t==='image/heif'?'image/heic':t;
+ return EXT_TYPE[(f.name.split('.').pop()||'').toLowerCase()]||(t==='application/x-pdf'?'application/pdf':t)}
 async function addFiles(files,getDraft,rerender,folder){
  for(const f of files){
   const b=await shrink(f);
   if(b.size>12*1024*1024){toast('「'+f.name+'」檔案太大（上限約 12MB）');continue}
-  const type=b.type||f.type,name=f.name,item={type,name,local:URL.createObjectURL(b)};
+  const name=f.name,type=fileType(b,f),item={type,name,local:URL.createObjectURL(b)};
   item.up=(async()=>{
    try{const r=await api('uploadPhoto',pass,who,{name,type,b64:await toB64(b),folder});
     const d=getDraft(),i=d.indexOf(item);if(i>=0){d[i]={id:r.id,type:r.type,name,local:item.local};rerender()}
     return{id:r.id,type:r.type,name}}
    catch(e){const d=getDraft(),i=d.indexOf(item);if(i>=0){d.splice(i,1);rerender()}
-    toast('上傳失敗：'+(errMsg(e)||'請再試一次'));return null}
+    toast('「'+name+'」上傳失敗：'+(errMsg(e)||'請再試一次'));return null}
   })();
   getDraft().push(item);rerender();
  }
