@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261211141253">
+<meta name="build" content="20261211143836">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -247,7 +247,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  <form class="login" id="login" hidden>
   <p class="small">密語提示：姑姑生日</p>
   <label class="f"><span>通關密語</span><input name="pass" type="password" required autocomplete="current-password"></label>
-  <label class="f"><span>你的稱呼</span><input name="who" required maxlength="20" placeholder="例如：CK、CC"></label>
+  <label class="f"><span>你的稱呼</span><input name="who" required maxlength="20" autocomplete="username" placeholder="例如：CK、CC"></label>
   <p class="err" id="loginErr"></p>
   <button class="btn pri" style="width:100%">進入</button>
  </form>
@@ -606,10 +606,13 @@ async function call(fn,...args){$('#loading').hidden=false;try{const r=await api
 // ---- login ----
 function showLogin(msg){$('#app').hidden=true;$('#heroBox').hidden=true;$('#add').hidden=true;$('#login').hidden=false;$('#loginErr').textContent=msg||'';$('#login').who.value=who||''}
 function showApp(){$('#login').hidden=true;$('#app').hidden=false;$('#heroBox').hidden=false;$('#add').hidden=false}
-$('#login').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;const p=f.pass.value.trim(),w=f.who.value.trim();if(!p||!w)return;
+const onLogin=async ev=>{ev.preventDefault();const f=ev.target;const p=f.pass.value.trim(),w=f.who.value.trim();if(!p||!w)return;
  $('#loading').hidden=false;
- try{D=await api('getAll',p);pass=p;who=w;store.set('aunt_pass',p);store.set('aunt_who',w);showApp();build();render();$('#upd').textContent='最後更新 '+(D.now||'').slice(5,16);retryAll()}
+ try{D=await api('getAll',p);pass=p;who=w;store.set('aunt_pass',p);store.set('aunt_who',w);showApp();build();render();$('#upd').textContent='最後更新 '+(D.now||'').slice(5,16);retryAll();loginDone(f)}
  catch(e){$('#loginErr').textContent=errMsg(e)||'連線失敗'}finally{$('#loading').hidden=true}};
+// iPhone 要看到「登入表單送出後從畫面上消失」才會問要不要儲存密碼：登入成功就把表單換成一份乾淨的新表單
+function loginDone(f){const n=f.cloneNode(true);n.pass.value='';f.replaceWith(n);n.onsubmit=onLogin}
+$('#login').onsubmit=onLogin;
 $('#logout').onclick=()=>{store.del('aunt_pass');store.del('aunt_who');pass='';showLogin('')};
 
 // ---- model ----
