@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261211005536">
+<meta name="build" content="20261211131815">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -209,6 +209,9 @@ main.band{padding-top:12px;padding-bottom:120px}
 .cli.on i{background:var(--teal);border-color:var(--teal)}.cli.on span{text-decoration:line-through;color:var(--mute)}
 .nprog{color:var(--teal)}
 .nstar{color:light-dark(#b07d1a,#e3b75a);margin-right:2px}
+.t-due{background:color-mix(in srgb,var(--indigo) 10%,transparent);color:var(--indigo)}.t-ev{background:color-mix(in srgb,#b8862b 14%,transparent);color:#8a6418}.t-nod{background:none;color:var(--mute);border:1px dashed var(--line)}
+#nDueD,#nDueE{margin-top:4px}#nDueD,#nDueE input{display:block;width:100%;box-sizing:border-box}#nDueEC{margin-bottom:6px}#nDueEC button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#tdEv{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}#tdEv[hidden]{display:none}#tdEv .btn{min-height:38px;padding:0 12px;font-size:14px}
 .t-late{background:color-mix(in srgb,var(--rasp) 14%,transparent);color:var(--rasp);font-weight:700}
 .nfil small.late{color:var(--rasp);opacity:1;font-weight:700}.nfil input:checked+span small.late{color:inherit;text-decoration:underline}
 .tdbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:6px;background:color-mix(in srgb,var(--card) 60%,transparent)}
@@ -296,7 +299,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
   <p class="small">保單、就醫、檢查、身體狀況、待辦事項都可以記在這裡，也能附照片或 PDF。「置頂」的排在最上面；標了「重要」的，標題前面會有 ★。</p>
   <div class="bar"><input type="search" id="nq" placeholder="搜尋記事…" aria-label="搜尋記事"><button type="button" class="btn" id="nPickBtn">選取</button></div>
   <div class="chips nfil" id="nFil" role="group" aria-label="分類（可複選）"></div>
-  <div class="tdbar" id="nTdBar" hidden><div class="chips nfil" id="tdSt" role="radiogroup" aria-label="待辦狀態"></div><select id="tdOwner" aria-label="負責人"></select></div>
+  <div class="tdbar" id="nTdBar" hidden><div class="chips nfil" id="tdSt" role="radiogroup" aria-label="待辦狀態"></div><select id="tdOwner" aria-label="負責人"></select><div id="tdEv" hidden></div></div>
   <div id="nList"></div>
   <p class="empty" id="nEmpty" hidden></p>
  </section>
@@ -397,9 +400,14 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 <dialog id="dN"><form class="dlg" id="fN">
  <h3 id="dNTitle" tabindex="-1" autofocus>寫一則記事</h3>
  <div class="f"><span>分類</span><div class="chips" id="nCats"></div></div>
- <div class="two"><label class="f"><span>日期</span><input type="date" name="date" required></label>
+ <div class="two"><label class="f"><span id="nDateL">日期</span><input type="date" name="date" required></label>
   <label class="f" id="nTimeW"><span>時間（可不填）</span><input type="time" name="ntime"></label></div>
  <label class="f"><span>標題</span><input name="ntitle" required maxlength="200" placeholder="例如：國泰醫療險保單、主治醫師說明病情"></label>
+ <div class="f" id="nDueW" hidden><span>什麼時候要做</span>
+  <div class="chips" id="nDueK" role="radiogroup" aria-label="什麼時候要做"><label><input type="radio" name="duek" value="d"><span>📅 指定日期</span></label><label><input type="radio" name="duek" value="e"><span>⏳ 等某件事</span></label><label><input type="radio" name="duek" value="n"><span>先不定</span></label></div>
+  <input type="date" name="dued" id="nDueD" aria-label="預計或截止日期">
+  <div id="nDueE"><div class="chips" id="nDueEC"></div><input name="duee" maxlength="30" placeholder="例如：出院時、下次回診" aria-label="等什麼事"></div>
+ </div>
  <div class="two" id="nTodo" hidden>
   <label class="f"><span>誰負責</span><input name="owner" maxlength="40" placeholder="例如：CK"></label>
   <div class="f"><span>狀態</span><label class="ckl"><input type="checkbox" name="done">已完成</label></div>
@@ -424,6 +432,13 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  <label class="ckl" id="nImpW"><input type="checkbox" name="imp"><span class="nstar">★</span>重要（標題前面會加星號）</label><br>
  <label class="ckl"><input type="checkbox" name="pin">📌 置頂（常常要翻的放這裡）</label>
  <div class="acts"><button type="button" class="btn dang grow" id="delN" hidden>刪除</button><button type="button" class="btn" data-close>取消</button><button class="btn pri">儲存</button></div>
+</form></dialog>
+
+<dialog id="dEv"><form class="dlg" id="fEv">
+ <h3 id="dEvT" tabindex="-1" autofocus></h3>
+ <p class="small" id="dEvM"></p>
+ <label class="f"><span>日期</span><input type="date" name="evd" required></label>
+ <div class="acts"><button type="button" class="btn" data-close>取消</button><button class="btn pri">確定</button></div>
 </form></dialog>
 
 <dialog id="dNV"><div class="dlg">
@@ -452,7 +467,13 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 // 待辦逾期：沒做完、日期已經過了 → 回傳過了幾天（資料不改，只是畫面上提醒，並自動出現在月曆的「今天」）
-const lateDays=n=>n.cat==='待辦'&&!n.done&&n.date&&n.date<today()?Math.round((new Date(today()+'T00:00')-new Date(n.date+'T00:00'))/864e5):0;
+// 待辦「什麼時候要做」（due）：'2026-12-20'＝指定日期、'@出院時'＝等某件事、'-'＝先不定、空白＝舊資料（用「日期」欄當期限）
+function dueOf(n){if(n.cat!=='待辦')return null;const r=V4()?String(n.due||''):'';if(!r)return{k:'d',d:n.date};if(r==='-')return{k:'n'};if(r[0]==='@')return{k:'e',e:r.slice(1)};return/^\d{4}-\d{2}-\d{2}$/.test(r)?{k:'d',d:r}:{k:'n'}}
+const dueDate=n=>{const u=dueOf(n);return u&&u.k==='d'?u.d||'':''};
+const calDate=n=>dueDate(n)||n.date;   // 月曆：有日期的待辦排在預計／截止那天
+const dueKey=n=>{const u=dueOf(n);return u.k==='d'?'0'+u.d:u.k==='e'?'1'+u.e:'2'};   // 待辦排序：有日期的（近的先）→ 等某件事 → 先不定
+function dueTag(n){const u=dueOf(n);if(!u)return'';return u.k==='d'?(u.d?`<span class="tag t-due">📅 ${esc(mdShort(u.d))}</span>`:''):u.k==='e'?`<span class="tag t-ev">⏳ ${esc(u.e)}</span>`:'<span class="tag t-nod">時間未定</span>'}
+const lateDays=n=>{const d=n.cat==='待辦'&&!n.done?dueDate(n):'';return d&&d<today()?Math.round((new Date(today()+'T00:00')-new Date(d+'T00:00'))/864e5):0};
 const isTodoOpen=n=>n.cat==='待辦'&&!n.done;
 const FUND='姑姑預備金', AUNT='姑姑本人';
 const CATS=['住院費','醫療檢查','藥品','看護','醫材用品','交通','餐費','其他'];
@@ -463,7 +484,8 @@ const NCATS=['保單','就醫','檢查','身體狀況','待辦','其他'];
 const KC={'保單':'k-pol','就醫':'k-med','檢查':'k-exam','身體狀況':'k-body','待辦':'k-todo','其他':'k-oth','★':'k-imp'};
 const catTag=c=>`<span class="tag kc ${KC[c]||'k-oth'}">${esc(c)}</span>`;
 const V2=()=>(D.ver||0)>=2;
-const V3=()=>(D.ver||0)>=3;   // 後端已更新：大檔案分段上傳（最大 50MB）   // 後端已更新：記事支援「時間」和「重要」
+const V3=()=>(D.ver||0)>=3;
+const V4=()=>(D.ver||0)>=4;   // 後端已更新：待辦可以設「什麼時候要做」   // 後端已更新：大檔案分段上傳（最大 50MB）   // 後端已更新：記事支援「時間」和「重要」
 
 // ---- server calls ----
 // 每個請求保證一定有結果：伺服器沒回應時，逾時視為失敗（不會永遠卡住）
@@ -899,9 +921,11 @@ function renderNotes(){
   const oc=o=>todos.filter(n=>!n.done&&(o==='__none__'?!n.owner:n.owner===o)).length;
   $('#tdOwner').innerHTML=`<option value="">所有負責人</option>`+own.map(o=>`<option value="${esc(o)}">負責：${esc(o)}（未完成 ${oc(o)}）</option>`).join('')+(todos.some(n=>!n.owner)?`<option value="__none__">沒指定負責人（未完成 ${oc('__none__')}）</option>`:'');
   $('#tdOwner').value=tdOwner;const T=todos.filter(ownOk);
-  $('#tdSt').innerHTML=[['open','未完成',T.filter(n=>!n.done).length],['done','已完成',T.filter(n=>n.done).length],['all','全部',T.length]].map(([v,t,k])=>`<label><input type="radio" name="tds" value="${v}"${tdSt===v?' checked':''}><span>${t}<small>${k}</small></span></label>`).join('')}
- const rows=notes.filter(n=>(!tdOn||n.cat!=='待辦'||(stOk(n)&&ownOk(n)))&&(!cs.length||cs.includes(n.cat))&&(!onlyImp||n.imp)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}${n.cat==='身體狀況'?' 病情':''}`.toLowerCase().includes(q)))
-  .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done)||(!a.done&&!b.done?String(a.date).localeCompare(String(b.date)):0):0)||String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  $('#tdSt').innerHTML=[['open','未完成',T.filter(n=>!n.done).length],['done','已完成',T.filter(n=>n.done).length],['all','全部',T.length]].map(([v,t,k])=>`<label><input type="radio" name="tds" value="${v}"${tdSt===v?' checked':''}><span>${t}<small>${k}</small></span></label>`).join('')
+  // 「等某件事」的待辦：知道日期後可以一次設定（例如確定出院日）
+  const ev=evCounts();$('#tdEv').hidden=!ev.length;$('#tdEv').innerHTML=ev.map(([e,k])=>`<button type="button" class="btn" data-ev="${esc(e)}">⏳ ${esc(e)}（${k}）確定日期了？</button>`).join('')}
+ const rows=notes.filter(n=>(!tdOn||n.cat!=='待辦'||(stOk(n)&&ownOk(n)))&&(!cs.length||cs.includes(n.cat))&&(!onlyImp||n.imp)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}${n.cat==='身體狀況'?' 病情':''} ${String(n.due||'').replace(/^@/,'')}`.toLowerCase().includes(q)))
+  .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done)||(!a.done&&!b.done&&a.cat==='待辦'&&b.cat==='待辦'?dueKey(a).localeCompare(dueKey(b)):0):0)||String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
  const shown=rows;
  $('#nList').innerHTML=shown.map(noteRow).join('');
  $('#nEmpty').hidden=!!shown.length;
@@ -909,7 +933,7 @@ function renderNotes(){
  $('#nEmpty').textContent=notes.length?'沒有符合的記事。':'還沒有任何記事。按下方「＋ 寫記事」開始，例如先把保單拍照存進來。';
 }
 function noteRow(n){const todo=n.cat==='待辦',st=nSt(n),sel=nPick&&nPicked.has(n.id);
- return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${sel?' nsel':''}" data-nid="${esc(n.id)}" tabindex="0"${nPick?` role="checkbox" aria-checked="${sel}"`:''}><span class="npk" aria-hidden="true">${sel?'✓':''}</span>${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta"><span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${lateDays(n)?`<span class="tag t-late">逾期 ${lateDays(n)} 天</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(mdPlain(n.body))}</div>`:''}</div></div>`}
+ return`<div class="nrow${todo&&n.done?' ndone':''}${n.pin?' npinned':''}${sel?' nsel':''}" data-nid="${esc(n.id)}" tabindex="0"${nPick?` role="checkbox" aria-checked="${sel}"`:''}><span class="npk" aria-hidden="true">${sel?'✓':''}</span>${todo?`<button type="button" class="nchk${n.done?' on':''}" data-chk="${esc(n.id)}" aria-pressed="${!!n.done}" aria-label="${n.done?'改回未完成':'標記完成'}">${n.done?'✓':''}</button>`:''}<div class="nmain"><div class="nt">${n.imp?'<span class="nstar" aria-label="重要">★</span>':''}${n.pin?'📌 ':''}${esc(n.title)}</div><div class="nmeta">${todo&&V4()?dueTag(n):`<span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>`}${catTag(n.cat)}${lateDays(n)?`<span class="tag t-late">逾期 ${lateDays(n)} 天</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${(()=>{const c=ckCount(n.body);return c.all?`<span class="nprog">清單 ${c.on}/${c.all}</span>`:''})()}${n.files.length?`<span>附件 ${n.files.length}</span>`:''}${st?`<span class="tag t-${st.k}">${st.t}</span>`:''}</div>${n.body?`<div class="nsn">${esc(mdPlain(n.body))}</div>`:''}</div></div>`}
 // ---- 月曆分頁：花費＋記事一起看，可以切換只看其中一種 ----
 const isOpenE=e=>['open','part','fail'].includes(status(e).k);
 function renderCalView(){
@@ -918,7 +942,7 @@ function renderCalView(){
  $('#cFil').innerHTML=hasN?[['all','全部'],['e','💰 只看花費'],['n','📝 只看記事']].map(([v,t])=>`<label><input type="radio" name="cm" value="${v}"${cMode===v?' checked':''}><span>${t}</span></label>`).join(''):'';
  const ex=wantE?entries.filter(e=>e.type!=='fund'):[],ns=wantN?notes:[];
  const [Y,M]=calYM.split('-').map(Number),first=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate(),td=today();
- const bE={},bN={};for(const e of ex)if(String(e.date).startsWith(calYM))(bE[e.date]??=[]).push(e);for(const n of ns)if(String(n.date).startsWith(calYM))(bN[n.date]??=[]).push(n);
+ const bE={},bN={};for(const e of ex)if(String(e.date).startsWith(calYM))(bE[e.date]??=[]).push(e);for(const n of ns){const d=calDate(n);if(String(d).startsWith(calYM))(bN[d]??=[]).push(n)}
  const mE=Object.values(bE).flat(),late=ns.filter(lateDays).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  if(late.length&&td.startsWith(calYM))bN[td]=[...(bN[td]||[]),...late];
  let h=`<div class="calh"><button type="button" class="btn" data-cm="-1" aria-label="上個月">‹</button><b>${Y} 年 ${M} 月</b><button type="button" class="btn" data-cm="1" aria-label="下個月">›</button><button type="button" class="btn" data-cm="0">今天</button></div>`;
@@ -930,7 +954,7 @@ function renderCalView(){
  h+='</div><div class="callg">'+(wantE?'<span><i class="sq"></i>有未結清的花費</span><span><i class="sq d"></i>花費都結清了</span>':'')+(wantN?'<span><i class="ci"></i>記事（顏色＝分類）</span><span>沒做完的待辦會自動排到今天</span>':'')+'</div>';
  $('#cal').innerHTML=h;
  const dE=calDay?ex.filter(e=>e.date===calDay).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))):[];
- const dN=calDay?ns.filter(n=>n.date===calDay).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||''))):[];
+ const dN=calDay?ns.filter(n=>calDate(n)===calDay).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||''))):[];
  $('#calDayH').hidden=!calDay;if(calDay){const d=new Date(calDay+'T00:00');$('#calDayH').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）`}
  let L='';
  if(dE.length)L+=`<h3 class="calsec"><span>💰 花費・${dE.length} 筆</span><span>合計 ${money(dE.reduce((s,e)=>s+e.amount,0))}</span></h3>`+dE.map(e=>{const st=status(e);return`<div class="crow" data-id="${esc(e.id)}" tabindex="0"><span class="ci">${esc(e.item)}</span><b>${money(e.amount)}</b><span class="tag t-${st.k}">${esc(st.t)}</span></div>`}).join('');
@@ -953,7 +977,16 @@ $('#nFil').addEventListener('change',ev=>{const v=ev.target.value;if(!v)nSel.cle
 $('#nq').addEventListener('input',renderNotes);
 $('#tdSt').addEventListener('change',ev=>{tdSt=ev.target.value;renderNotes()});
 $('#tdOwner').addEventListener('change',ev=>{tdOwner=ev.target.value;renderNotes()});
-function syncTodo(){const f=$('#fN'),c=(f.querySelector('[name=ncat]:checked')||{}).value;$('#nTodo').hidden=c!=='待辦'}
+function syncTodo(){const f=$('#fN'),c=(f.querySelector('[name=ncat]:checked')||{}).value,td=c==='待辦',dw=td&&V4();$('#nTodo').hidden=!td;
+ $('#nDueW').hidden=!dw;$('#nDateL').textContent=dw?'記錄日期':'日期';
+ const k=(f.querySelector('[name=duek]:checked')||{}).value;$('#nDueD').hidden=k!=='d';$('#nDueE').hidden=k!=='e';
+ const v=f.duee.value.trim();for(const b of $$('#nDueEC [data-evp]'))b.classList.toggle('on',b.dataset.evp===v)}
+// 「等某件事」的常用按鈕：出院時＋家人打過的
+function evList(){return[...new Set(['出院時',...notes.map(dueOf).filter(u=>u&&u.k==='e').map(u=>u.e)])]}
+function evCounts(){const m=new Map();for(const n of notes){const u=!n.done&&dueOf(n);if(u&&u.k==='e')m.set(u.e,(m.get(u.e)||0)+1)}return[...m]}
+$('#nDueK').addEventListener('change',()=>{syncTodo();const f=$('#fN'),k=f.querySelector('[name=duek]:checked').value;if(k==='d'&&!f.dued.value)f.dued.focus();if(k==='e'&&!f.duee.value)f.duee.focus()});
+$('#nDueEC').addEventListener('click',ev=>{const b=ev.target.closest('[data-evp]');if(!b)return;$('#fN').duee.value=b.dataset.evp;syncTodo()});
+$('#fN').duee.addEventListener('input',syncTodo);
 $('#nCats').addEventListener('change',syncTodo);
 function openN(n){
  editingN=n||null;const f=$('#fN');f.reset();
@@ -961,6 +994,8 @@ function openN(n){
  const one=[...nSel].filter(v=>v!=='★'),cat=n?.cat||(one.length===1?one[0]:'其他');for(const r of f.querySelectorAll('[name=ncat]'))r.checked=r.value===cat;
  const now=new Date();f.date.value=n?.date||(curView==='cal'&&calDay)||today();f.ntime.value=n?n.time||'':pad(now.getHours())+':'+pad(now.getMinutes());f.imp.checked=!!n?.imp;$('#nTimeW').hidden=$('#nImpW').hidden=!V2();
  f.ntitle.value=n?.title||'';f.nbody.value=n?.body||'';f.owner.value=n?.owner||'';f.done.checked=!!n?.done;f.pin.checked=!!n?.pin;
+ const u=n?dueOf(n):null;for(const r of f.querySelectorAll('[name=duek]'))r.checked=r.value===(u?u.k:'n');f.dued.value=u?.d||'';f.duee.value=u?.e||'';
+ $('#nDueEC').innerHTML=evList().map(e=>`<button type="button" class="btn" data-evp="${esc(e)}">${esc(e)}</button>`).join('');
  noteDraft=(n?.files||[]).map(p=>({...p}));renderNPh();syncTodo();syncMk();$('#delN').hidden=!n;openD($('#dN'));
 }
 $('#nPhIn').onchange=ev=>{const files=[...ev.target.files];ev.target.value='';addFiles(files,()=>noteDraft,renderNPh,'note')};
@@ -971,6 +1006,12 @@ $('#fN').onsubmit=ev=>{
  ev.preventDefault();const f=ev.target;const cat=(f.querySelector('[name=ncat]:checked')||{}).value||'其他';
  const body={id:editingN?.id||newCid(),date:f.date.value,time:V2()?f.ntime.value:(editingN?.time||''),imp:V2()?f.imp.checked:!!editingN?.imp,cat,title:f.ntitle.value.trim(),body:f.nbody.value.trim(),owner:cat==='待辦'?f.owner.value.trim():'',done:cat==='待辦'&&f.done.checked,pin:f.pin.checked,files:noteDraft.filter(x=>!x.up).map(({id,type,name})=>({id,type,name}))};
  if(!body.title){f.ntitle.focus();return}
+ if(cat!=='待辦')body.due='';
+ else if(!V4())body.due=editingN?.due||'';
+ else{const k=(f.querySelector('[name=duek]:checked')||{}).value||'n';
+  if(k==='d'){if(!f.dued.value){toast('請選日期，或改選「先不定」');f.dued.focus();return}body.due=f.dued.value}
+  else if(k==='e'){const v=f.duee.value.trim().replace(/^@+/,'');if(!v){toast('請填等什麼事，例如「出院時」');f.duee.focus();return}body.due='@'+v.slice(0,30)}
+  else body.due='-'}
  let p=pending.find(x=>x.key===body.id);
  if(p&&p.state==='saving'){toast('這則還在存檔中，請稍等一下');return}
  const draft=noteDraft.some(x=>x.up)?[...noteDraft]:null;
@@ -1036,14 +1077,14 @@ function bodyHtml(body){
   out+=`<button type="button" class="cli${on?' on':''}" data-li="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><span>${mdInline(m[3],true)||'（空白項目）'}</span></button>`});
  flush();return out;
 }
-const noteBase=n=>({id:n.id,date:n.date,time:n.time||'',imp:!!n.imp,cat:n.cat,title:n.title,body:n.body||'',owner:n.owner||'',done:!!n.done,pin:!!n.pin,files:(n.files||[]).map(({id,type,name})=>({id,type,name}))});
+const noteBase=n=>({id:n.id,date:n.date,time:n.time||'',due:n.due||'',imp:!!n.imp,cat:n.cat,title:n.title,body:n.body||'',owner:n.owner||'',done:!!n.done,pin:!!n.pin,files:(n.files||[]).map(({id,type,name})=>({id,type,name}))});
 // ---- 批次處理（選取模式）----
 function setPick(on){nPick=on;nPicked.clear();document.body.classList.toggle('picking',on);$('#nPickBar').hidden=!on;$('#add').hidden=on;$('#nPickBtn').textContent=on?'取消選取':'選取';renderNotes()}
 function pickedNotes(){return notes.filter(n=>nPicked.has(n.id))}
 function syncPick(){const L=pickedNotes(),k=L.length;$('#nPickN').textContent=`已選 ${k} 則`;
  $('#nPickAll').textContent=k&&k===nRows.length?'全不選':'全選';
  $('#nbImp').hidden=!V2();$('#nbImp').textContent=k&&L.every(n=>n.imp)?'取消 ★':'★ 重要';
- $('#nbPin').textContent=k&&L.every(n=>n.pin)?'取消 📌':'📌 置頂';$('#nbLater').hidden=!L.some(isTodoOpen)}
+ $('#nbPin').textContent=k&&L.every(n=>n.pin)?'取消 📌':'📌 置頂';$('#nbLater').hidden=!L.some(n=>isTodoOpen(n)&&dueOf(n).k==='d')}
 // 一次改很多則：先全部反映在畫面，再一則一則送（後端有鎖，一起送容易排隊逾時）。
 // 每一則都一定會變成「已存」或「未存成功」，失敗的留在手機、可以點那一則重試
 async function batchSave(items,msg){
@@ -1079,9 +1120,9 @@ $('#nbImp').onclick=()=>{if(needPick())return;const L=pickedNotes(),on=!L.every(
  batchSave(L.filter(n=>!!n.imp!==on).map(n=>[n,{imp:on}]),on?`已標 ${L.length} 則為重要，背景存檔中`:`已取消 ${L.length} 則的重要，背景存檔中`)};
 $('#nbPin').onclick=()=>{if(needPick())return;const L=pickedNotes(),on=!L.every(n=>n.pin);
  batchSave(L.filter(n=>!!n.pin!==on).map(n=>[n,{pin:on}]),on?`已置頂 ${L.length} 則，背景存檔中`:`已取消 ${L.length} 則的置頂，背景存檔中`)};
-$('#nbLater').onclick=()=>{if(needPick())return;const t=tomorrow(),L=pickedNotes().filter(n=>isTodoOpen(n)&&n.date!==t),skip=pickedNotes().length-L.length;
+$('#nbLater').onclick=()=>{if(needPick())return;const t=tomorrow(),L=pickedNotes().filter(n=>isTodoOpen(n)&&dueOf(n).k==='d'&&dueDate(n)!==t),skip=pickedNotes().length-L.length;
  if(!L.length){toast('選的記事裡沒有需要延的未完成待辦');return}
- batchSave(L.map(n=>[n,{date:t}]),`已把 ${L.length} 則待辦延到明天（${mdShort(t)}）${skip?`，其他 ${skip} 則不是未完成待辦、沒動`:''}，背景存檔中`)};
+ batchSave(L.map(n=>[n,V4()?{due:t}:{date:t}]),`已把 ${L.length} 則待辦延到明天（${mdShort(t)}）${skip?`，其他 ${skip} 則不是有日期的未完成待辦、沒動`:''}，背景存檔中`)};
 $('#nbDel').onclick=async()=>{if(needPick())return;const L=pickedNotes();
  const busy=L.filter(n=>n._p&&n._p.state==='saving'),ok=L.filter(n=>!busy.includes(n));
  if(!ok.length){toast('選的記事都還在存檔中，請稍等一下');return}
@@ -1125,13 +1166,13 @@ function fillNV(n){
  viewingN=n;const todo=n.cat==='待辦';
  $('#nvT').innerHTML=(n.imp?'<span class="nstar">★</span>':'')+(n.pin?'📌 ':'')+esc(n.title||'（沒有標題）');
  const by=n.createdBy?n.createdBy+(n.updatedBy&&n.updatedBy!==n.createdBy?`（${n.updatedBy} 修改過）`:''):'';
- $('#nvMeta').innerHTML=`<span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>${catTag(n.cat)}${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${lateDays(n)?`<span class="tag t-late">逾期 ${lateDays(n)} 天</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
+ $('#nvMeta').innerHTML=`${todo&&V4()?dueTag(n)+`<span>記錄於 ${esc(n.date)}${n.time?' '+esc(n.time):''}</span>`:`<span>${esc(n.date)}${n.time?' '+esc(n.time):''}</span>`}${catTag(n.cat)}${todo?`<span class="tag ${n.done?'t-paid':'t-open'}">${n.done?'已完成':'未完成'}</span>`:''}${lateDays(n)?`<span class="tag t-late">逾期 ${lateDays(n)} 天</span>`:''}${n.owner?`<span>負責：${esc(n.owner)}</span>`:''}${by?`<span>記錄者：${esc(by)}</span>`:''}`;
  const st=n._p?.state;$('#nvSync').hidden=!(st==='saving'||st==='failed');
  $('#nvSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這則還沒存進雲端${n._p?.err?'（'+n._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
  $('#nvBody').innerHTML=bodyHtml(n.body||'');$('#nvBody').hidden=!n.body;
  $('#nvFH').hidden=!n.files.length;$('#nvPh').hidden=!n.files.length;fillFiles($('#nvPh'),n.files,'');
  $('#nvRetry').hidden=st!=='failed';
- $('#nvDone').hidden=!todo;$('#nvLater').hidden=!(todo&&!n.done&&n.date!==tomorrow());$('#nvDone').textContent=n.done?'改回未完成':'✓ 標記完成';
+ $('#nvDone').hidden=!todo;$('#nvLater').hidden=!(todo&&!n.done&&dueOf(n).k==='d'&&dueDate(n)!==tomorrow());$('#nvDone').textContent=n.done?'改回未完成':'✓ 標記完成';
  $('#nvImp').hidden=!V2();$('#nvImp').textContent=n.imp?'★ 取消重要':'☆ 標為重要';
 }
 function openNV(n){fillNV(n);openD($('#dNV'))}
@@ -1142,7 +1183,14 @@ $('#nvEdit').onclick=()=>{const n=notes.find(x=>x.id===viewingN?.id)||viewingN;i
 $('#nvRetry').onclick=()=>{const p=pending.find(x=>x.key===viewingN?.id);if(!p)return;runSave(p,null);toast('重新存檔中…')};
 $('#nvDone').onclick=()=>{if(viewingN)toggleDone(viewingN.id)};
 const mdShort=ds=>{const[,m,d]=ds.split('-');return`${+m}/${+d}`};
-$('#nvLater').onclick=()=>{const n=viewingN&&notes.find(x=>x.id===viewingN.id);if(!n)return;const t=tomorrow();quickSaveNote(n,{date:t});toast(`已延到明天（${mdShort(t)}）`)};
+let evName='';
+$('#tdEv').addEventListener('click',ev=>{const b=ev.target.closest('[data-ev]');if(!b)return;evName=b.dataset.ev;const k=evCounts().find(x=>x[0]===evName)?.[1]||0;
+ $('#dEvT').textContent=`「${evName}」是哪一天？`;$('#dEvM').textContent=`${k} 則還沒做完、標著「${evName}」的待辦，會一起改成這一天，之後就會照日期提醒、過了也會顯示逾期。`;
+ const f=$('#fEv');f.reset();openD($('#dEv'))});
+$('#fEv').onsubmit=ev=>{ev.preventDefault();const d=ev.target.evd.value;if(!d)return;$('#dEv').close();
+ const L=notes.filter(n=>{const u=!n.done&&dueOf(n);return u&&u.k==='e'&&u.e===evName});if(!L.length)return;
+ batchSave(L.map(n=>[n,{due:d}]),`已把 ${L.length} 則「${evName}」的待辦設成 ${mdShort(d)}，背景存檔中`)};
+$('#nvLater').onclick=()=>{const n=viewingN&&notes.find(x=>x.id===viewingN.id);if(!n)return;const t=tomorrow();quickSaveNote(n,V4()?{due:t}:{date:t});toast(`已延到明天（${mdShort(t)}）`)};
 $('#nvImp').onclick=()=>{const n=viewingN&&notes.find(x=>x.id===viewingN.id);if(!n)return;quickSaveNote(n,{imp:!n.imp});toast(n.imp?'已取消重要':'已標為重要 ★')};
 
 // ---- row clicks ----
