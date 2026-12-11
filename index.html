@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261211143836">
+<meta name="build" content="20261211152254">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="姑姑手帳">
@@ -211,7 +211,7 @@ main.band{padding-top:12px;padding-bottom:120px}
 .nstar{color:light-dark(#b07d1a,#e3b75a);margin-right:2px}
 .t-due{background:color-mix(in srgb,var(--indigo) 10%,transparent);color:var(--indigo)}.t-ev{background:color-mix(in srgb,#b8862b 14%,transparent);color:#8a6418}.t-nod{background:none;color:var(--mute);border:1px dashed var(--line)}
 #nDueD,#nDueE{margin-top:4px}#nDueD,#nDueE input{display:block;width:100%;box-sizing:border-box}#nDueEC{margin-bottom:6px}#nDueEC button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#tdEv{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}#tdEv[hidden]{display:none}#tdEv .btn{min-height:38px;padding:0 12px;font-size:14px}
+#tdEv{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}#tdEv[hidden]{display:none}#tdEv .btn{min-height:38px;padding:0 12px;font-size:14px}#tdEv small{color:var(--mute);font-size:12px;margin-left:2px}
 .nbh{display:flex;justify-content:space-between;align-items:center;gap:8px}.nbh>span{font-size:13px;color:var(--mute);letter-spacing:.05em}.nmode span{min-height:32px;padding:0 10px;font-size:14px}
 .nprev{min-height:9.6em;margin:0;padding:9px 11px;border:1px dashed var(--line);border-radius:6px;background:var(--card)}
 .t-late{background:color-mix(in srgb,var(--rasp) 14%,transparent);color:var(--rasp);font-weight:700}
@@ -930,7 +930,7 @@ function renderNotes(){
   $('#tdOwner').value=tdOwner;const T=todos.filter(ownOk);
   $('#tdSt').innerHTML=[['open','未完成',T.filter(n=>!n.done).length],['done','已完成',T.filter(n=>n.done).length],['all','全部',T.length]].map(([v,t,k])=>`<label><input type="radio" name="tds" value="${v}"${tdSt===v?' checked':''}><span>${t}<small>${k}</small></span></label>`).join('')
   // 「等某件事」的待辦：知道日期後可以一次設定（例如確定出院日）
-  const ev=evCounts();$('#tdEv').hidden=!ev.length;$('#tdEv').innerHTML=ev.map(([e,k])=>`<button type="button" class="btn" data-ev="${esc(e)}">⏳ ${esc(e)}（${k}）確定日期了？</button>`).join('')}
+  const ev=evCounts();$('#tdEv').hidden=!ev.length;$('#tdEv').innerHTML=ev.map(([e,k])=>`<button type="button" class="btn" data-ev="${esc(e)}" aria-label="${esc(e)}：${k} 則，點這裡設定日期">⏳ ${esc(e)} <small>${k}</small> <span aria-hidden="true">📅</span></button>`).join('')}
  const rows=notes.filter(n=>(!tdOn||n.cat!=='待辦'||(stOk(n)&&ownOk(n)))&&(!cs.length||cs.includes(n.cat))&&(!onlyImp||n.imp)&&(!q||`${n.title} ${n.body} ${n.owner} ${n.cat}${n.cat==='身體狀況'?' 病情':''} ${String(n.due||'').replace(/^@/,'')}`.toLowerCase().includes(q)))
   .sort((a,b)=>(!!b.pin-!!a.pin)||(onlyTodo?(!!a.done-!!b.done)||(!a.done&&!b.done&&a.cat==='待辦'&&b.cat==='待辦'?dueKey(a).localeCompare(dueKey(b)):0):0)||String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
  const shown=rows;
