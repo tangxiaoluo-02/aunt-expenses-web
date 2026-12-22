@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261217133153">
+<meta name="build" content="20261222233314">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,11 +29,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 .wrap{max-width:1080px;margin:0 auto}
 h1{font-family:var(--serif);font-size:clamp(30px,4.6vw,44px);line-height:1.15;margin:0 0 4px;font-weight:700;letter-spacing:.12em}
 .sub{color:var(--mute);margin:0 0 22px;font-size:14px;letter-spacing:.05em}
-.hero{display:grid;grid-template-columns:minmax(0,1fr);max-width:520px;gap:clamp(18px,3.5vw,48px);align-items:start;border-top:2px solid var(--ink);padding-top:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);max-width:520px;gap:clamp(18px,3.5vw,48px);row-gap:0;align-items:start;border-top:2px solid var(--ink);padding-top:14px}
 .figs{display:grid}
 .fig1{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap;padding:12px 2px;border-bottom:1px solid var(--line)}
 .fig1 b{font-family:var(--serif);font-size:clamp(24px,3.4vw,32px);line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .fig1 span{font-size:14px;color:var(--mute);letter-spacing:.05em}
+.petsub{display:block;font-size:12px;letter-spacing:0}
 .owe b{color:var(--rasp)}
 .bars{margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 18px}
 .bars h2{font-family:var(--serif);font-size:16px;font-weight:500;margin:0 0 8px;letter-spacing:.08em}
@@ -241,6 +242,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
  <p class="sub" id="sub">全家共用的照顧手帳・花費、代墊、就醫與大小事</p>
  <div class="hero" id="heroBox" hidden>
   <div class="fig1"><span>至今總花費</span><b id="kTotal">—</b></div>
+  <div class="fig1" id="kPettyBox" hidden><span>零用金還剩<small class="petsub" id="kPettySub"></small></span><b id="kPetty">—</b></div>
  </div>
 </div></header>
 
@@ -343,6 +345,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
   <label class="f"><span>誰付的錢</span><select name="payer" id="payerSel" required></select></label>
   <label class="f" id="otherWrap" hidden><span>名字</span><input name="other" maxlength="20" placeholder="例如：CK"></label>
  </div>
+ <p class="small" id="pettyHint" hidden></p>
  <div class="two">
   <label class="f"><span>付款方式</span><select name="method"><option value="">（不填）</option><option>現金</option><option>刷卡</option><option>轉帳</option><option>其他</option></select></label>
   <label class="f"><span>收據</span><select name="receipt"><option value="">（不填）</option><option value="有">有，已保存</option><option value="無">沒有收據</option></select></label>
@@ -480,8 +483,9 @@ const dueKey=n=>{const u=dueOf(n);return u.k==='d'?'0'+u.d:u.k==='e'?'1'+u.e:'2'
 function dueTag(n){const u=dueOf(n);if(!u)return'';return u.k==='d'?(u.d?`<span class="tag t-due">📅 ${esc(mdShort(u.d))}</span>`:''):u.k==='e'?`<span class="tag t-ev">⏳ ${esc(u.e)}</span>`:'<span class="tag t-nod">時間未定</span>'}
 const lateDays=n=>{const d=n.cat==='待辦'&&!n.done?dueDate(n):'';return d&&d<today()?Math.round((new Date(today()+'T00:00')-new Date(d+'T00:00'))/864e5):0};
 const isTodoOpen=n=>n.cat==='待辦'&&!n.done;
-const FUND='姑姑預備金', AUNT='姑姑本人';
-const CATS=['住院費','醫療檢查','藥品','看護','醫材用品','交通','餐費','其他'];
+const FUND='姑姑預備金', AUNT='姑姑本人', PETTY='零用金';
+// 零用金：類別「零用金」＝交給看護的錢（照算誰代墊，不算總花費）；誰付的錢「零用金」＝用零用金付的發票（算總花費，不算誰代墊）；兩個都是「零用金」＝剩下的零用金交回
+const CATS=['住院費','醫療檢查','藥品','看護','醫材用品','交通','餐費','零用金','其他'];
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 let pass=store.get('aunt_pass'),who=store.get('aunt_who');
 let D={exp:[],rep:[],fund:[],log:[]},entries=[],notes=[];
@@ -630,28 +634,30 @@ function build(){
   if(i>=0)entries[i]=e;else entries.push(e)}
 }
 const repaid=e=>(e.repays||[]).reduce((s,r)=>s+(+r.amt||0),0);
-const isAdv=e=>e.type!=='fund'&&e.payer!==FUND&&e.payer!==AUNT;
+const isAdv=e=>e.type!=='fund'&&e.payer!==FUND&&e.payer!==AUNT&&e.payer!==PETTY;
 const owed=e=>isAdv(e)?Math.max(0,(+e.amount||0)-repaid(e)):0;
 function status(e){
  if(e._p&&e._p.state==='saving')return{k:'sync',t:'存檔中…'};
  if(e._p&&e._p.state==='failed')return{k:'fail',t:'未存成功・點此重試'};
  if(e.type==='fund')return{k:'fund',t:'存入預備金'};
- if(!isAdv(e))return{k:'paid',t:e.payer===FUND?'預備金已付':'姑姑已付'};
+ if(!isAdv(e))return{k:'paid',t:e.payer===PETTY?(e.cat===PETTY?'零用金交回':'零用金已付'):e.payer===FUND?'預備金已付':'姑姑已付'};
  const b=repaid(e);
  if(b>=(+e.amount||0))return{k:'done',t:'已結清'};
  if(b>0)return{k:'part',t:'已還 '+money(b)};
  return{k:'open',t:'未結清'};
 }
 function calc(){
- let total=0,fundIn=0,fundOut=0;const ppl={};
+ let total=0,fundIn=0,fundOut=0,pettyIn=0,pettyOut=0;const ppl={};
  for(const e of entries){
   const a=+e.amount||0;
   if(e.type==='fund'){fundIn+=a;continue}
-  total+=a;if(e.payer===FUND)fundOut+=a;
+  if(e.cat!==PETTY)total+=a;   // 交給看護的零用金不算花費，等發票（誰付的錢＝零用金）才算
+  if(e.payer===PETTY)pettyOut+=a;else if(e.cat===PETTY)pettyIn+=a;
+  if(e.payer===FUND)fundOut+=a;
   if(isAdv(e)){const p=ppl[e.payer]??={adv:0,back:0,n:0};p.adv+=a;p.n++;
    for(const r of e.repays){p.back+=r.amt;if(r.src===FUND)fundOut+=r.amt}}
  }
- return{total,fundIn,fundOut,fundBal:fundIn-fundOut,ppl,owedAll:Object.values(ppl).reduce((s,p)=>s+Math.max(0,p.adv-p.back),0)};
+ return{total,fundIn,fundOut,fundBal:fundIn-fundOut,pettyIn,pettyOut,pettyBal:pettyIn-pettyOut,pettyUsed:pettyIn||pettyOut,ppl,owedAll:Object.values(ppl).reduce((s,p)=>s+Math.max(0,p.adv-p.back),0)};
 }
 const people=()=>[...new Set(entries.filter(isAdv).map(e=>e.payer))].sort();
 const sorted=()=>[...entries].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
@@ -660,11 +666,13 @@ const sorted=()=>[...entries].sort((a,b)=>String(b.date).localeCompare(String(a.
 function render(){
  const c=calc();
  $('#kOwed').textContent=money(c.owedAll);$('#kTotal').textContent=money(c.total);
+ $('#kPettyBox').hidden=!c.pettyUsed;$('#kPetty').textContent=money(c.pettyBal);$('#kPetty').style.color=c.pettyBal<0?'var(--rasp)':'';
+ $('#kPettySub').textContent=`交出 ${money(c.pettyIn)}・用掉／交回 ${money(c.pettyOut)}`;
  const ps=Object.entries(c.ppl).sort((a,b)=>(b[1].adv-b[1].back)-(a[1].adv-a[1].back));
  const max=Math.max(1,...ps.map(([,p])=>p.adv));
  $('#bars').innerHTML=ps.length?ps.map(([n,p])=>{const o=Math.max(0,p.adv-p.back);return`<div class="row"><span class="nm">${esc(n)}</span><div class="track" aria-hidden="true"><i class="b" style="width:${Math.min(p.back,p.adv)/max*100}%"></i><i class="o" style="width:${o/max*100}%"></i></div><span class="amt">${o?'差 '+money(o):'已結清'}</span></div>`}).join(''):'<p class="empty">目前沒有人代墊。有人先付錢時，在「誰付的錢」選他的名字就會出現在這裡。</p>';
  const fill=(sel,opts,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');sel.value=opts.includes(v)?v:''};
- fill($('#fCat'),CATS,'全部類別');fill($('#fPayer'),[FUND,AUNT,...people()],'所有付款人');
+ fill($('#fCat'),CATS,'全部類別');fill($('#fPayer'),[FUND,AUNT,...(entries.some(e=>e.payer===PETTY)?[PETTY]:[]),...people()],'所有付款人');
  fill($('#fMonth'),[...new Set(entries.filter(e=>e.type!=='fund').map(e=>String(e.date).slice(0,7)))].filter(Boolean).sort().reverse(),'全部月份');
  renderList();renderPeople(c);renderFund(c);renderNotes();renderCalView();renderLog();
  if($('#dV').open&&viewing){const f=entries.find(x=>x.id===viewing.id);if(f)fillV(f)}
@@ -734,9 +742,16 @@ let editing=null,photoDraft=[],viewing=null;
 // 這筆是否已經真的存在雲端（還沒存成功的新紀錄不能登記還款）
 const onServer=e=>!!e&&!(e._p&&!e._p.existed);
 $('#cats').innerHTML=CATS.map(c=>`<label><input type="radio" name="cat" value="${c}"><span>${c}</span></label>`).join('');
-function payerOpts(sel){const ps=people();$('#payerSel').innerHTML=[[FUND,'姑姑預備金（姑姑先拿出來的錢）'],[AUNT,'姑姑本人直接付'],...ps.map(p=>[p,p+'（代墊）']),['__other','其他家人代墊…']].map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');$('#payerSel').value=sel&&[FUND,AUNT,...ps].includes(sel)?sel:(sel?'__other':FUND);$('#fE').other.value=$('#payerSel').value==='__other'?(sel||''):'';syncPayer()}
-function syncPayer(){const p=$('#payerSel').value,adv=p!==FUND&&p!==AUNT;$('#otherWrap').hidden=p!=='__other';$('#fE').other.required=p==='__other';$('#repBox').hidden=!(adv&&onServer(editing));$('#repHint').hidden=!(adv&&!onServer(editing));renderRep()}
+function payerOpts(sel){const ps=people();$('#payerSel').innerHTML=[[FUND,'姑姑預備金（姑姑先拿出來的錢）'],[AUNT,'姑姑本人直接付'],[PETTY,'零用金（看護用零用金付的）'],...ps.map(p=>[p,p+'（代墊）']),['__other','其他家人代墊…']].map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');$('#payerSel').value=sel&&[FUND,AUNT,PETTY,...ps].includes(sel)?sel:(sel?'__other':FUND);$('#fE').other.value=$('#payerSel').value==='__other'?(sel||''):'';syncPayer()}
+function syncPayer(){const p=$('#payerSel').value,adv=p!==FUND&&p!==AUNT&&p!==PETTY;syncPetty();$('#otherWrap').hidden=p!=='__other';$('#fE').other.required=p==='__other';$('#repBox').hidden=!(adv&&onServer(editing));$('#repHint').hidden=!(adv&&!onServer(editing));renderRep()}
 $('#payerSel').onchange=syncPayer;
+// 選到「零用金」時，在表單裡說明這筆會怎麼算
+function syncPetty(){const c=($('#fE').querySelector('[name=cat]:checked')||{}).value,p=$('#payerSel').value,h=$('#pettyHint');
+ h.textContent=p===PETTY&&c===PETTY?'零用金交回：剩下的零用金還回來。零用金餘額會減少，不算花費。（如果錢放回姑姑預備金，請在預備金另外記一筆存入）'
+  :p===PETTY?'用零用金付的發票：算進總花費，不算任何人代墊，會從零用金餘額扣掉。'
+  :c===PETTY?'交給看護的零用金：照樣算誰代墊、要還給誰，但不算進總花費。之後每張發票記一筆，「誰付的錢」選「零用金」。':'';
+ h.hidden=!h.textContent}
+$('#cats').addEventListener('change',syncPetty);
 function renderRep(){const e=editing&&entries.find(x=>x.id===editing.id);const reps=e?e.repays:[];
  $('#repList').innerHTML=reps.length?reps.map(r=>`<div class="rep"><span>${esc(r.date)}・${esc(r.src)} 還 <b>${money(r.amt)}</b>${r.note?`<span class="small">（${esc(r.note)}）</span>`:''}</span><button type="button" class="btn dang" data-rm="${esc(r.id)}">移除</button></div>`).join(''):'<p class="small">尚未還款。</p>'}
 $('#repList').onclick=async ev=>{const b=ev.target.closest('[data-rm]');if(!b)return;const e=entries.find(x=>x.id===editing?.id);const r=e?.repays.find(x=>x.id===b.dataset.rm);
@@ -886,7 +901,7 @@ function fillV(e){
  const s=status(e);$('#vSt').innerHTML=`<span class="tag t-${s.k}">${esc(s.t)}</span>`;
  const st=e._p?.state;$('#vSync').hidden=!(st==='saving'||st==='failed');
  $('#vSync').textContent=st==='saving'?'正在背景存檔，完成後就會出現在每個家人的手機上。':`這筆還沒存進雲端${e._p?.err?'（'+e._p.err+'）':''}。內容先留在這支手機，按「重試存檔」再試一次。`;
- const rows=[['日期',e.date],['類別',e.cat],['誰付的',e.payer===FUND?'姑姑預備金':e.payer===AUNT?'姑姑本人直接付':e.payer+'（代墊）'],['付款方式',e.method],['收據',e.receipt==='有'?'有，已保存':e.receipt==='無'?'沒有收據':''],['備註',e.note],['記錄者',e.createdBy?e.createdBy+(e.updatedBy&&e.updatedBy!==e.createdBy?`（${e.updatedBy} 修改過）`:''):'']];
+ const rows=[['日期',e.date],['類別',e.cat],['誰付的',e.payer===FUND?'姑姑預備金':e.payer===AUNT?'姑姑本人直接付':e.payer===PETTY?'零用金':e.payer+'（代墊）'],['付款方式',e.method],['收據',e.receipt==='有'?'有，已保存':e.receipt==='無'?'沒有收據':''],['備註',e.note],['記錄者',e.createdBy?e.createdBy+(e.updatedBy&&e.updatedBy!==e.createdBy?`（${e.updatedBy} 修改過）`:''):'']];
  $('#vInfo').innerHTML=rows.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
  fillFiles($('#vPh'),e.photos||[],'這筆沒有附憑證。');
  const reps=e.repays||[];
@@ -1223,7 +1238,7 @@ $('#tbP').onclick=ev=>{const s=ev.target.closest('[data-settle]'),v=ev.target.cl
  if(v){$('#fPayer').value=v.dataset.show;$('#fSt').value='';show('list');renderList()}};
 
 // ---- copy text ----
-$('#copy').onclick=async()=>{const c=calc();const text=[`姑姑照顧手帳・花費摘要（${today()}）`,`總花費 ${money(c.total)}｜預備金剩 ${money(c.fundBal)}｜待還代墊 ${money(c.owedAll)}`,...Object.entries(c.ppl).map(([n,p])=>`・${n}：代墊 ${money(p.adv)}，已拿回 ${money(p.back)}，還差 ${money(Math.max(0,p.adv-p.back))}`),'',...sorted().filter(e=>e.type!=='fund').map(e=>`${e.date} ${e.item} ${money(e.amount)}（${e.payer}，${status(e).t}）`)].join('\n');
+$('#copy').onclick=async()=>{const c=calc();const text=[`姑姑照顧手帳・花費摘要（${today()}）`,`總花費 ${money(c.total)}｜預備金剩 ${money(c.fundBal)}｜待還代墊 ${money(c.owedAll)}${c.pettyUsed?`｜零用金剩 ${money(c.pettyBal)}`:''}`,...Object.entries(c.ppl).map(([n,p])=>`・${n}：代墊 ${money(p.adv)}，已拿回 ${money(p.back)}，還差 ${money(Math.max(0,p.adv-p.back))}`),'',...sorted().filter(e=>e.type!=='fund').map(e=>`${e.date} ${e.item} ${money(e.amount)}（${e.payer}，${status(e).t}）`)].join('\n');
  try{await navigator.clipboard.writeText(text);toast('已複製，可貼到 LINE')}catch{$('#copyTa').value=text;openD($('#dT'));$('#copyTa').select()}};
 $('#refresh').onclick=()=>load();
 
