@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261226144336">
+<meta name="build" content="20261226150326">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1248,8 +1248,12 @@ $('#copy').onclick=async()=>{const c=calc();const text=[`姑姑照顧手帳・�
 $('#refresh').onclick=()=>load();
 
 // ---- 給姑姑的費用報告：照網頁的類別分，金額是 0 的不寫；看護依住院期間分醫院／家中 ----
-const HOSP_STAYS=[['2026-12-04','2026-12-22']];   // 住院期間（之後再住院就在這裡加一段）
-const inHosp=d=>HOSP_STAYS.some(([a,b])=>d>=a&&d<=b);
+const HOSP_STAYS=[['2026-12-04','2026-12-22']];   // 住院期間（報告上顯示用；之後再住院就在這裡加一段）
+// 看護費是做完才付（三天一結），所以用「付錢日期」判斷：12/4 付的是之前的家中看護，醫院看護費是 12/7 才開始付
+const HOSP_CARE_PAID=[['2026-12-07','2026-12-21']];
+// 項目或備註寫了「居家／家中／在家」或「醫院／住院／病房」的，照字算，不看日期
+const inHosp=e=>{const t=`${e.item||''} ${e.note||''}`;if(/居家|家中|在家/.test(t))return false;if(/醫院|住院|病房/.test(t))return true;
+ return HOSP_CARE_PAID.some(([a,b])=>e.date>=a&&e.date<=b)};
 const settledAmt=e=>isAdv(e)?Math.min(+e.amount||0,repaid(e)):(+e.amount||0);   // 姑姑／預備金／零用金付的＝已結清；家人代墊的看還了多少
 function reportText(){
  const ex=entries.filter(e=>e.type!=='fund'&&e.cat!==PETTY);   // 交給看護的零用金不是花費，等發票才算
@@ -1261,7 +1265,7 @@ function reportText(){
  for(const c of cats){const L=ex.filter(e=>(e.cat||'其他')===c),x=sum(L);if(!x.t)continue;
   out.push(line(c,x,'■ '));
   if(c==='看護'){const span=HOSP_STAYS.map(([a,b])=>`${mdShort(a)}～${mdShort(b)}`).join('、');
-   for(const[nm,f]of[[`醫院看護（住院期間 ${span}）`,e=>inHosp(e.date)],['家中看護',e=>!inHosp(e.date)]]){const y=sum(L.filter(f));if(y.t)out.push(line(nm,y,'　・'))}}}
+   for(const[nm,f]of[[`醫院看護（住院期間 ${span}）`,inHosp],['家中看護',e=>!inHosp(e)]]){const y=sum(L.filter(f));if(y.t)out.push(line(nm,y,'　・'))}}}
  const pOwed=entries.filter(e=>e.type!=='fund'&&e.cat===PETTY&&isAdv(e)).reduce((s,e)=>s+owed(e),0);
  if(pOwed)out.push('',`另外，交給看護的零用金還有 ${money(pOwed)} 還沒還給先拿出來的家人（零用金用掉的部分已經算在上面各項裡）。`);
  out.push('','說明：「已結清」是指已經由姑姑或姑姑預備金付掉，或已經還給先墊錢的家人。');
