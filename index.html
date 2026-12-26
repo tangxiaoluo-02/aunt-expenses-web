@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="build" content="20261222233314">
+<meta name="build" content="20261226144336">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -154,7 +154,7 @@ main.band{padding-top:12px;padding-bottom:120px}
 .err{color:var(--rasp);font-size:15px;min-height:1.4em}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:20;font-family:var(--serif);font-size:18px;letter-spacing:.2em}
 .upd{font-size:12px;color:var(--mute)}
-#copyTa{width:100%;min-height:50vh;font-size:15px}
+#copyTa{width:100%;min-height:50vh;font-size:15px}#rptTa{width:100%;min-height:50vh;font-size:15px;line-height:1.7;box-sizing:border-box}
 /* 記事 */
 .nfil{margin-bottom:10px}.nfil span{min-height:34px;padding:0 11px;font-size:14px}.nfil small{margin-left:4px;opacity:.65;font-size:12px}
 .nrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
@@ -287,6 +287,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 
  <section id="v-people" hidden>
   <div class="sum"><div><span class="small">還沒拿回的代墊款</span><b id="kOwed" style="color:var(--rasp)">—</b></div></div>
+  <div class="acts" style="justify-content:flex-start;margin:-4px 0 16px"><button class="btn" id="rptBtn">📄 給姑姑的費用報告</button></div>
   <div class="bars"><h2>每個人代墊與結清狀況</h2><div id="bars"></div>
    <div class="legend"><span><i style="background:var(--teal)"></i>已拿回</span><span><i style="background:var(--rasp)"></i>還沒拿回</span></div></div>
   <p class="small">代墊＝自己先掏錢付；拿回＝姑姑本人或從姑姑預備金還給他的部分。按「結清…」可一次登記還了某人多少錢，會從最早的代墊依序抵掉。</p>
@@ -462,6 +463,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-size:15px
 <dialog id="dP"><div class="dlg"><div id="pBody"></div>
  <div class="acts"><span class="small grow" id="pIdx"></span><button class="btn" id="pPrev">上一張</button><button class="btn" id="pNext">下一張</button><button class="btn pri" data-close>關閉</button></div></div></dialog>
 
+<dialog id="dRpt"><div class="dlg"><h3 tabindex="-1" autofocus>給姑姑的費用報告</h3>
+ <p class="small" style="margin:-6px 0 8px">用現有帳目自動整理。按「複製」後可以直接貼到 LINE。</p>
+ <textarea id="rptTa" readonly></textarea>
+ <div class="acts"><button class="btn grow" data-close>關閉</button><button class="btn pri" id="rptCopy">📋 複製</button></div></div></dialog>
 <dialog id="dT"><div class="dlg"><h3>長按下面文字全選後複製</h3><textarea id="copyTa" readonly></textarea>
  <div class="acts"><button class="btn pri" data-close>關閉</button></div></div></dialog>
 
@@ -1241,6 +1246,28 @@ $('#tbP').onclick=ev=>{const s=ev.target.closest('[data-settle]'),v=ev.target.cl
 $('#copy').onclick=async()=>{const c=calc();const text=[`姑姑照顧手帳・花費摘要（${today()}）`,`總花費 ${money(c.total)}｜預備金剩 ${money(c.fundBal)}｜待還代墊 ${money(c.owedAll)}${c.pettyUsed?`｜零用金剩 ${money(c.pettyBal)}`:''}`,...Object.entries(c.ppl).map(([n,p])=>`・${n}：代墊 ${money(p.adv)}，已拿回 ${money(p.back)}，還差 ${money(Math.max(0,p.adv-p.back))}`),'',...sorted().filter(e=>e.type!=='fund').map(e=>`${e.date} ${e.item} ${money(e.amount)}（${e.payer}，${status(e).t}）`)].join('\n');
  try{await navigator.clipboard.writeText(text);toast('已複製，可貼到 LINE')}catch{$('#copyTa').value=text;openD($('#dT'));$('#copyTa').select()}};
 $('#refresh').onclick=()=>load();
+
+// ---- 給姑姑的費用報告：照網頁的類別分，金額是 0 的不寫；看護依住院期間分醫院／家中 ----
+const HOSP_STAYS=[['2026-12-04','2026-12-22']];   // 住院期間（之後再住院就在這裡加一段）
+const inHosp=d=>HOSP_STAYS.some(([a,b])=>d>=a&&d<=b);
+const settledAmt=e=>isAdv(e)?Math.min(+e.amount||0,repaid(e)):(+e.amount||0);   // 姑姑／預備金／零用金付的＝已結清；家人代墊的看還了多少
+function reportText(){
+ const ex=entries.filter(e=>e.type!=='fund'&&e.cat!==PETTY);   // 交給看護的零用金不是花費，等發票才算
+ const sum=L=>({t:L.reduce((s,e)=>s+(+e.amount||0),0),ok:L.reduce((s,e)=>s+settledAmt(e),0)});
+ const line=(name,x,pre)=>`${pre}${name}　${money(x.t)}${x.ok>=x.t?'（已結清）':x.ok>0?`（已結清 ${money(x.ok)}，還沒還 ${money(x.t-x.ok)}）`:'（家人先墊，還沒還）'}`;
+ const cats=[...CATS.filter(c=>c!==PETTY),...new Set(ex.map(e=>e.cat).filter(c=>!CATS.includes(c)))];
+ const all=sum(ex),out=[`姑姑的費用報告`,`（統計到 ${today()}）`,'',`總共花了 ${money(all.t)}`,
+  all.ok>=all.t?'全部都已經結清了。':`其中已經結清 ${money(all.ok)}，還有 ${money(all.t-all.ok)} 是家人先墊、還沒還的。`,'','【各項費用】'];
+ for(const c of cats){const L=ex.filter(e=>(e.cat||'其他')===c),x=sum(L);if(!x.t)continue;
+  out.push(line(c,x,'■ '));
+  if(c==='看護'){const span=HOSP_STAYS.map(([a,b])=>`${mdShort(a)}～${mdShort(b)}`).join('、');
+   for(const[nm,f]of[[`醫院看護（住院期間 ${span}）`,e=>inHosp(e.date)],['家中看護',e=>!inHosp(e.date)]]){const y=sum(L.filter(f));if(y.t)out.push(line(nm,y,'　・'))}}}
+ const pOwed=entries.filter(e=>e.type!=='fund'&&e.cat===PETTY&&isAdv(e)).reduce((s,e)=>s+owed(e),0);
+ if(pOwed)out.push('',`另外，交給看護的零用金還有 ${money(pOwed)} 還沒還給先拿出來的家人（零用金用掉的部分已經算在上面各項裡）。`);
+ out.push('','說明：「已結清」是指已經由姑姑或姑姑預備金付掉，或已經還給先墊錢的家人。');
+ return out.join('\n')}
+$('#rptBtn').onclick=()=>{$('#rptTa').value=reportText();openD($('#dRpt'))};
+$('#rptCopy').onclick=async()=>{const t=$('#rptTa').value;try{await navigator.clipboard.writeText(t);toast('已複製，可以貼到 LINE 給姑姑')}catch{$('#rptTa').focus();$('#rptTa').select();toast('請長按上面的文字，全選後複製')}};
 
 // ---- start ----
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pass&&!$('#app').hidden)load(true)});
